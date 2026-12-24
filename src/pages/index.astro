@@ -75,11 +75,11 @@ const md = (d: string) => ({ m: `${Number(d.slice(5, 7))}월`, d: String(Number(
         })
       }
     </div>
-    <div class="ctl cnt" aria-hidden="true"><b>01</b>/<span>{String(banners.length).padStart(2, '0')}</span></div>
+    <button type="button" class="ctl cnt" data-toggle aria-label="배너 넘김 멈추기"><b>01</b>/<span>{String(banners.length).padStart(2, '0')}</span></button>
     <div class="ctl arr">
-      <button type="button" data-go="-1" aria-label="이전 배너"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg></button>
-      <button type="button" data-toggle aria-label="배너 넘김 멈추기"><svg class="stop" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5v9M10.5 3.5v9" /></svg><svg class="play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.4v9.2L12.6 8z" /></svg></button>
-      <button type="button" data-go="1" aria-label="다음 배너"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg></button>
+      <button type="button" data-go="-1" aria-label="이전 배너"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5L5.5 8l4.5 4.5" /></svg></button>
+      <button type="button" data-toggle aria-label="배너 넘김 멈추기"><svg class="stop" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4v8M10 4v8" /></svg><svg class="play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3l7 5-7 5z" /></svg></button>
+      <button type="button" data-go="1" aria-label="다음 배너"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" /></svg></button>
     </div>
   </section>
 
@@ -92,7 +92,7 @@ const md = (d: string) => ({ m: `${Number(d.slice(5, 7))}월`, d: String(Number(
 
     <section class="pro" aria-label="소개">
       <a class="who" href="/about/">
-        <span class="av">{about.photo && <img src={about.photo} alt="" width="60" height="60" />}</span>
+        <span class="av">{about.photo && <img src={about.photo} alt="" width="56" height="56" />}</span>
         <span><strong class="nm">{about.name}</strong><span class="rl">{about.tagline}</span></span>
       </a>
       <ol class="path">
@@ -117,7 +117,7 @@ const md = (d: string) => ({ m: `${Number(d.slice(5, 7))}월`, d: String(Number(
 
     <div class="two">
       <section class="lst" aria-labelledby="h-posts">
-        <h2 id="h-posts">최근 글 <span>{posts.length}편</span><a href="/posts/">모두 보기 ›</a></h2>
+        <h2 id="h-posts">최근 글 <span>{posts.length}편</span><a href="/posts/">모두 보기 <i>›</i></a></h2>
         {recentPosts.map((p) => {
           const d = md(p.data.date.toISOString().slice(0, 10));
           return (
@@ -129,7 +129,7 @@ const md = (d: string) => ({ m: `${Number(d.slice(5, 7))}월`, d: String(Number(
         })}
       </section>
       <section class="lst" aria-labelledby="h-lec">
-        <h2 id="h-lec">지난 강의 <span>{count}회</span><a href="/lectures/">모두 보기 ›</a></h2>
+        <h2 id="h-lec">지난 강의 <span>{count}회</span><a href="/lectures/">모두 보기 <i>›</i></a></h2>
         {recent.map((l) => {
           const d = md(l.from);
           const sub = [l.topic, l.days > 1 && `${l.days}일`, l.place].filter(Boolean) as string[];

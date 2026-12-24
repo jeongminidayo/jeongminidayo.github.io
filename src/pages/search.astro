@@ -11,13 +11,18 @@ const lectures = (await getLecturesLinked()).rows.map((l) => ({
 
 <Site title="검색" noindex>
   <div class="page">
-    <p class="eye">SEARCH</p>
-    <h1>검색</h1>
-    <form class="search" role="search" action="/search/" id="sf">
-      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6" /><path d="m10.6 10.6 3.4 3.4" /></svg>
-      <input type="search" name="q" id="q" placeholder="찾을 말을 적어 주세요" aria-label="찾을 말" autocomplete="off" />
-    </form>
-    <p class="empty" id="state" role="status">글, 만든 것, 강의에서 찾습니다.</p>
+    <header class="hd bare fu">
+      <p class="eye">SEARCH</p>
+      <h1>검색</h1>
+      <form class="sform" role="search" action="/search/" id="sf">
+        <label class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
+          <input type="search" name="q" id="q" placeholder="찾을 말을 적어 주세요" aria-label="찾을 말" autocomplete="off" />
+        </label>
+        <button type="submit" class="sbtn">검색</button>
+      </form>
+    </header>
+    <p class="empty none" id="state" role="status">글, 만든 것, 강의에서 찾습니다.</p>
     <ul class="clist" id="res"></ul>
   </div>
 </Site>
@@ -38,7 +43,8 @@ const lectures = (await getLecturesLinked()).rows.map((l) => ({
     async function run() {
       var text = q.value.trim(), mine = ++turn;
       history.replaceState(null, '', text ? '?q=' + encodeURIComponent(text) : location.pathname);
-      if (!text) { res.replaceChildren(); state.textContent = '글, 만든 것, 강의에서 찾습니다.'; return; }
+      // 찾은 것이 없을 땐(.none) 문구를 가운데에 넓게 띄운다
+      if (!text) { res.replaceChildren(); state.textContent = '글, 만든 것, 강의에서 찾습니다.'; state.classList.add('none'); return; }
       var words = text.split(/\s+/).map(flat);
       var hits = items.filter(function (o) { var all = flat(o.t + o.s); return words.every(function (w) { return all.includes(w); }); });
       var posts = [];
@@ -55,6 +61,7 @@ const lectures = (await getLecturesLinked()).rows.map((l) => ({
       var all = posts.concat(hits.slice(0, 30));
       res.replaceChildren.apply(res, all.map(row));
       state.textContent = all.length ? all.length + '개 찾았습니다.' : '「' + text + '」로 찾은 것이 없습니다.';
+      state.classList.toggle('none', !all.length);
     }
     document.getElementById('sf').addEventListener('submit', function (e) { e.preventDefault(); run(); });
     q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(run, 180); });

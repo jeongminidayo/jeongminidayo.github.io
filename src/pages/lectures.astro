@@ -8,20 +8,22 @@ const years = lecturesByYear(rows);
 
 <Site title="강의" at="/lectures/">
   <div class="page">
-    <p class="eye">LECTURES</p>
-    <h1>강의</h1>
-    <p class="lead">기업·기관 출강 {lectureCount()}회. 이름을 누르면 후기가 열리는 곳도 있습니다</p>
+    <header class="hd fu">
+      <p class="eye">LECTURES</p>
+      <h1>강의</h1>
+      <p class="lead">기업·기관 출강 {lectureCount()}회. 이름을 누르면 후기가 열리는 곳도 있습니다</p>
+    </header>
     {years.map((y) => (
-      <section>
+      <section class="fu" data-year>
         <h2 class="lec-y">{y.year}</h2>
         <ul>
           {y.rows.map((l) => {
             const Row = l.post ? 'a' : 'div';
             return (
-              <li>
+              <li data-row>
                 <Row class="lr" href={l.post ? `/posts/${l.post.slug}/` : undefined}>
                   <time datetime={l.from}>{l.from.slice(5).replace('-', '.')}</time>
-                  <p><b>{l.org}</b> <span>{[l.place, l.topic !== l.org && l.topic].filter(Boolean).join(' · ')}</span></p>
+                  <p><b>{l.org}</b>{l.place && <i>{l.place}</i>}{l.topic !== l.org && l.topic && <span>{l.topic}</span>}</p>
                   <span class="tags">{l.post && <span class="tg b">후기</span>}<span class="tg" data-upcoming={l.from} hidden>예정</span></span>
                 </Row>
               </li>
@@ -30,10 +32,30 @@ const years = lecturesByYear(rows);
         </ul>
       </section>
     ))}
+    <button type="button" class="more-btn" id="more" hidden>더 보기</button>
   </div>
 </Site>
 <script>
   // 아직 안 지난 날짜에 「예정」을 붙인다(사이트를 다시 만들지 않아도 날짜가 지나면 사라지게 여기서 본다).
   const today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
   document.querySelectorAll<HTMLElement>('[data-upcoming]').forEach((el) => (el.hidden = el.dataset.upcoming! <= today));
+
+  // 처음엔 서른 줄만 보이고 「더 보기」를 누를 때마다 서른 줄씩 더 편다(대표님 판과 같다)
+  const STEP = 30;
+  const rows = [...document.querySelectorAll<HTMLElement>('[data-row]')];
+  const years = [...document.querySelectorAll<HTMLElement>('[data-year]')];
+  const more = document.getElementById('more') as HTMLButtonElement;
+  let shown = STEP;
+  const paint = () => {
+    rows.forEach((li, k) => (li.hidden = k >= shown));
+    for (const y of years) y.hidden = !y.querySelector('[data-row]:not([hidden])');
+    more.hidden = shown >= rows.length;
+  };
+  more.addEventListener('click', () => {
+    const first = rows[shown];
+    shown += STEP;
+    paint();
+    first?.querySelector<HTMLElement>('a')?.focus({ preventScroll: true });
+  });
+  paint();
 </script>

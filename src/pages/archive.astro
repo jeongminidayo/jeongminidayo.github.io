@@ -12,10 +12,12 @@ for (const p of posts) {
 
 <Site title="월별로 보기" at="/posts/">
   <div class="page">
-    <p class="eye">ARCHIVE</p>
-    <h1>월별로 보기</h1>
+    <header class="hd fu">
+      <p class="eye">ARCHIVE</p>
+      <h1>월별로 보기</h1>
+    </header>
     {[...months].map(([month, list]) => (
-      <section>
+      <section class="fu">
         <h2 class="lec-y">{month}</h2>
         <ul>
           {list.map((p) => (

@@ -9,9 +9,11 @@ const rest = about.contacts.filter((c) => c !== mail);
 
 <Site title="연락" at="/contact/">
   <div class="page">
-    <p class="eye">CONTACT</p>
-    <h1>연락</h1>
-    <p class="lead">강의나 제작은 원하는 날짜와 주제, 인원을 같이 적어 주세요</p>
+    <header class="hd fu">
+      <p class="eye">CONTACT</p>
+      <h1>연락</h1>
+      <p class="lead">강의나 제작은 원하는 날짜와 주제, 인원을 같이 적어 주세요</p>
+    </header>
     {mail && (
       <section class="ask">
         <div><p class="ak">{mail.label}</p><p class="at">{mail.value}</p></div>

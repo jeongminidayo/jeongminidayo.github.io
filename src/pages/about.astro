@@ -10,14 +10,14 @@ const links = about.contacts.filter((c) => c.href && !c.href.startsWith('mailto:
 
 <Site title="소개" at="/about/">
   <div class="page">
-    <div class="abt">
+    <div class="abt fu">
       {about.photo && <img src={about.photo} alt={`${about.name} 사진`} width="132" height="132" />}
       <div><p class="eye">ABOUT</p><h1>{about.name}</h1>{about.tagline && <p class="lead">{about.tagline}</p>}</div>
     </div>
-    {paragraphs.length > 0 && <div class="prose">{paragraphs.map((p) => <p>{p}</p>)}</div>}
+    {paragraphs.length > 0 && <div class="prose fu">{paragraphs.map((p) => <p>{p}</p>)}</div>}
     <div class="defs">
       {groups.map((g) => (
-        <section><h2>{g.label}</h2><ul>{g.values.map((v) => <li set:html={rowHtml(v)} />)}</ul></section>
+        <section class="fu"><h2>{g.label}</h2><ul>{g.values.map((v) => <li set:html={rowHtml(v)} />)}</ul></section>
       ))}
     </div>
     <div class="obtns">

@@ -7,8 +7,10 @@ const files = await getListed('files');
 
 <Site title="자료실" at="/files/">
   <div class="page">
-    <p class="eye">FILES</p>
-    <h1>자료실</h1>
+    <header class="hd fu">
+      <p class="eye">FILES</p>
+      <h1>자료실</h1>
+    </header>
     {files.length === 0 && <p class="empty">아직 올린 자료가 없습니다.</p>}
     <ul class="clist">
       {files.map((f) => (

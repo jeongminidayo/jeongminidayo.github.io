@@ -10,17 +10,19 @@ const kinds = [...new Set(posts.map(postKind))];
 
 <Site title="글" at="/posts/">
   <div class="page" data-filter="url">
-    <p class="eye">BLOG</p>
-    <h1>글</h1>
-    <p class="lead">AI를 쓰면서 알게 된 것과 보고 먹은 것을 적습니다</p>
-    {kinds.length > 1 && <Chips kinds={kinds} label="갈래로 골라 보기" />}
+    <header class="hd fu">
+      <p class="eye">BLOG</p>
+      <h1>글</h1>
+      <p class="lead">AI를 쓰면서 알게 된 것과 보고 먹은 것을 적습니다</p>
+      {kinds.length > 1 && <Chips kinds={kinds} label="갈래로 골라 보기" />}
+    </header>
     {posts.length === 0 && <p class="empty">아직 올린 글이 없습니다.</p>}
     <div class="plist">
       {posts.map((p) => {
         const img = postImage(p);
         const sum = postSummary(p);
         return (
-          <a class="pi" href={`/posts/${p.data.slug}/`} data-kind={postKind(p)}>
+          <a class="pi fu" href={`/posts/${p.data.slug}/`} data-kind={postKind(p)}>
             <div class:list={['pt', { ph: !img }]}>{img ? <img src={img} alt="" loading="lazy" decoding="async" /> : <Glass name="ai" />}</div>
             <div>
               <h2>{p.data.title}</h2>

@@ -17,12 +17,13 @@ export const quick = [
   { tag: '영상', label: '네이버 클립', href: CLIP, dark: false },
 ];
 
-/** 큰 배너. 그림은 public/home/<id>-pc.jpg(2448×904)와 <id>-ph.jpg(1074×760), 글자는 그림이 아니라 진짜 글자다. */
+/** 큰 배너. 그림은 public/home/<id>-pc.jpg(2448×904)와 <id>-ph.jpg(1074×760), 글자는 그림이 아니라 진짜 글자다.
+ * shadow는 글자 그림자 전체다: 밝은 그림은 0 1px 10px, 어두운 그림은 0 2px 14px(대표님 판과 같은 번짐), 색은 그림에 맞춘다. */
 export const banners = [
-  { id: 'b1', href: '/works/', small: '코드는 한 줄도 직접 쓰지 않았습니다', big: '말로 시켜서 만든 것들\n여기 모았습니다', tint: '#dcebff', shadow: 'rgba(6, 40, 140, .38)' },
-  { id: 'b2', href: HAEUSO, small: '산속 해우소', big: '마음의 짐은\n여기 두고 가세요', tint: '#ffdca6', shadow: 'rgba(4, 10, 28, .6)' },
-  { id: 'b3', href: GUMROAD, small: '아홀로틀 컬러링북', big: '아침 7시 알람부터\n잠옷 입을 때까지', tint: '#fff3c9', shadow: 'rgba(140, 16, 60, .4)' },
-  { id: 'b4', href: CARDNEWS, small: '카드뉴스 @mingindeyo.ai', big: '바로 써먹는\nAI 소식만 고릅니다', tint: '#e8e6ff', shadow: 'rgba(30, 24, 120, .4)' },
+  { id: 'b1', href: '/works/', small: '코드는 한 줄도 직접 쓰지 않았습니다', big: '말로 시켜서 만든 것들\n여기 모았습니다', tint: '#dcebff', shadow: '0 1px 10px rgba(6, 40, 140, .38)' },
+  { id: 'b2', href: HAEUSO, small: '산속 해우소', big: '마음의 짐은\n여기 두고 가세요', tint: '#ffdca6', shadow: '0 2px 14px rgba(4, 10, 28, .6)' },
+  { id: 'b3', href: GUMROAD, small: '아홀로틀 컬러링북', big: '아침 7시 알람부터\n잠옷 입을 때까지', tint: '#fff3c9', shadow: '0 1px 10px rgba(140, 16, 60, .4)' },
+  { id: 'b4', href: CARDNEWS, small: '카드뉴스 @mingindeyo.ai', big: '바로 써먹는\nAI 소식만 고릅니다', tint: '#e8e6ff', shadow: '0 1px 10px rgba(30, 24, 120, .4)' },
 ];
 
 /** 소개 카드의 이력 한 줄. 마지막 칸이 지금이다. */
