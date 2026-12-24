@@ -1,0 +1,185 @@
+---
+// 모든 화면의 틀. 대표님 홈페이지(paperlogy.co.kr) 첫 화면의 머리·메뉴·발을 따른다(2026-12-24 정민).
+import '../styles/site.css';
+import { getPosts, getListed, getAbout, postKind, siteDescription, isOut } from '../lib/data';
+import { strip, quick, CLIP } from '../data/home';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogType?: 'website' | 'article';
+  /** 검색엔진에 이 페이지를 담지 말라고 알린다(블로그에서 가져온 사본 글). */
+  noindex?: boolean;
+  /** 메뉴에서 지금 있는 곳 */
+  at?: string;
+  home?: boolean;
+}
+const { title, description, ogType = 'website', noindex = false, at = '', home = false } = Astro.props;
+
+const about = getAbout();
+const posts = await getPosts();
+const files = await getListed('files');
+const works = await getListed('works');
+const uniq = (list: string[]) => [...new Set(list.filter(Boolean))];
+const workKinds = uniq(works.map((w) => w.data.kind));
+const postKinds = uniq(posts.map(postKind));
+
+const contact = (label: string) => about.contacts.find((c) => c.label === label && c.href);
+const mail = contact('이메일');
+const menu = [
+  { label: '소개', href: '/about/' },
+  { label: '만든 것', href: '/works/' },
+  { label: '글', href: '/posts/' },
+  { label: '강의', href: '/lectures/' },
+  ...(files.length ? [{ label: '자료실', href: '/files/' }] : []),
+  { label: '연락', href: '/contact/' },
+];
+const util = [contact('인스타그램'), contact('블로그')].filter((c) => !!c);
+const foot = [
+  ...['인스타그램', '블로그', '유튜브'].map(contact).filter((c) => !!c).map((c) => ({ label: c.label, href: c.href })),
+  { label: '네이버 클립', href: CLIP },
+  { label: 'RSS', href: '/rss.xml' },
+  { label: '관리', href: '/admin/' },
+];
+
+const pageTitle = title ? `${title} | ${about.name}` : about.name;
+const pageDesc = description || siteDescription(about);
+const canonical = new URL(Astro.url.pathname, Astro.site);
+// 이미지를 바꾸면 ?v= 숫자를 올린다 — 카톡·페북이 옛 이미지를 붙들고 있지 않게.
+const ogImage = new URL('/og.jpg?v=3', Astro.site);
+const year = new Date(Date.now() + 9 * 3600 * 1000).getUTCFullYear();
+const GLASS = '<circle cx="7" cy="7" r="4.6"/><path d="m10.6 10.6 3.4 3.4"/>';
+---
+
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDesc} />
+    <meta name="theme-color" content="#0a1530" />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+    <link rel="stylesheet" href="/fonts/wanted.css" />
+    <link rel="alternate" type="application/rss+xml" title={about.name} href="/rss.xml" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={about.name} />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDesc} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${about.name} 홈페이지`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="naver-site-verification" content="8a5fbc8806b2516e39f3b9c38946cc16f2b069c7" />
+    <!-- 방문자 통계(구글 애널리틱스). 정민만 보는 숫자이고 화면에는 안 뜬다. 관리자 화면에는 안 넣는다. -->
+    <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-WF6F1MQ5KK"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag('js', new Date());
+      gtag('config', 'G-WF6F1MQ5KK');
+    </script>
+  </head>
+  <body class:list={{ home }}>
+    <a class="skip" href="#main">본문으로 바로 가기</a>
+    {strip && (
+      <a class="strip" href={strip.href} target={isOut(strip.href) ? '_blank' : undefined} rel="noopener">
+        <b>{strip.title}</b><span>{strip.text}</span><i>{strip.go} ›</i>
+      </a>
+    )}
+    <header class="top">
+      <div class="in r1">
+        <a class="brand" href="/" aria-label={`${about.name} 첫 화면`}><img src="/favicon.svg?v=2" alt="" width="30" height="30" />{about.name}</a>
+        <form class="search" role="search" action="/search/">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" set:html={GLASS} />
+          <input type="search" name="q" placeholder="글, 카드뉴스, 강의 찾기" aria-label="사이트에서 찾기" autocomplete="off" />
+        </form>
+        <div class="util">
+          {util.map((c) => (
+            <>
+              <a href={c.href} target="_blank" rel="me noopener">{c.label}</a>
+              <span class="dot" aria-hidden="true"></span>
+            </>
+          ))}
+          <a class="btn" href="/contact/">연락하기<i aria-hidden="true">›</i></a>
+        </div>
+      </div>
+      <nav class="in r2" aria-label="메뉴">
+        <button type="button" class="allm" aria-expanded="false" aria-controls="allp">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" /></svg>전체 메뉴
+        </button>
+        {menu.map((m) => <a href={m.href} aria-current={at === m.href ? 'page' : undefined}>{m.label}</a>)}
+        <div class="quick">
+          {quick.map((q) => <a href={q.href} target="_blank" rel="noopener"><b class:list={{ dark: q.dark }}>{q.tag}</b>{q.label}</a>)}
+        </div>
+      </nav>
+      <div class="allp" id="allp" hidden>
+        <div>
+          <h3>둘러보기</h3>
+          {menu.map((m) => <a href={m.href}>{m.label}</a>)}
+          <a href="/archive/">월별로 보기</a>
+        </div>
+        <div>
+          <h3>만든 것</h3>
+          {workKinds.map((k) => <a href={`/works/?k=${encodeURIComponent(k)}`}>{k}</a>)}
+        </div>
+        <div>
+          <h3>글</h3>
+          {postKinds.map((k) => <a href={`/posts/?k=${encodeURIComponent(k)}`}>{k}</a>)}
+        </div>
+      </div>
+    </header>
+    <form class="search msearch" role="search" action="/search/">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" set:html={GLASS} />
+      <input type="search" name="q" placeholder="글, 카드뉴스, 강의 찾기" aria-label="사이트에서 찾기" autocomplete="off" />
+    </form>
+
+    <main id="main" tabindex="-1"><slot /></main>
+
+    <footer class="foot">
+      <div class="fw">
+        <div class="ftop">
+          <div>
+            <a class="fb" href="/">{about.name}</a>
+            {about.tagline && <p>{about.tagline}</p>}
+          </div>
+          <nav class="flinks" aria-label="바깥 링크">
+            {foot.map((l) => <a href={l.href} target={isOut(l.href) ? '_blank' : undefined} rel={isOut(l.href) ? 'me noopener' : undefined}>{l.label}</a>)}
+          </nav>
+        </div>
+        {mail && <p class="fmail">이메일 <a href={mail.href}>{mail.value}</a></p>}
+        <p class="fcopy">© {year} {about.name}</p>
+      </div>
+    </footer>
+
+    <script>
+      const btn = document.querySelector<HTMLButtonElement>('.allm')!;
+      const panel = document.getElementById('allp')!;
+      const show = (on: boolean) => {
+        panel.hidden = !on;
+        btn.setAttribute('aria-expanded', String(on));
+      };
+      btn.addEventListener('click', () => show(panel.hidden));
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape' || panel.hidden) return;
+        show(false);
+        btn.focus();
+      });
+      document.addEventListener('pointerdown', (e) => {
+        const t = e.target as Node;
+        if (!panel.hidden && !panel.contains(t) && !btn.contains(t)) show(false);
+      });
+      panel.addEventListener('focusout', (e) => {
+        const to = e.relatedTarget as Node | null;
+        if (to && !panel.contains(to) && to !== btn) show(false);
+      });
+    </script>
+  </body>
+</html>

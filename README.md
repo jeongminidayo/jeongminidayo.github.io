@@ -1,6 +1,6 @@
 # 이정민 홈페이지
 
-https://minglemin01.com — 바탕화면처럼 생긴 개인 사이트. 글, 강의 이력, 자료실, 프로필과 연락처.
+https://minglemin01.com — 이정민 개인 사이트. 만든 것, 글, 강의 이력, 소개와 연락처.
 
 ## 내용은 여기서 고치지 않는다
 
@@ -25,8 +25,11 @@ npm run preview       # 만든 사이트 띄우기
 
 ## 구조
 
-- `src/layouts/Desktop.astro` — 메뉴 줄, 독, 잠금화면, 창 다섯(글·강의·자료실·프로필·연락), 신호등 버튼(닫기·접기·크게)·창 끌기·크기 조절·분류 거르기·밝기 전환
-- `src/components/Window.astro` — 창 하나
+- `src/layouts/Site.astro` — 모든 화면의 틀(알림 띠·머리·메뉴·발, 통계와 검색엔진 정보)
+- `src/data/home.ts` — 첫 화면에서 손으로 고치는 문구와 배너 네 장
+- `src/components/` — 유리 아이콘·카드·거르기 단추
+- `src/scripts/` — 배너 넘김, 거르기
+- `src/styles/site.css` — 사이트 모양 전부(관리자 화면만 `global.css`)
 - `src/pages/` — 주소별 페이지. 글 한 편은 `posts/[slug].astro`
 - `src/pages/admin.astro` — 관리자 화면(/admin). 깃허브 열쇠로 로그인해 글·강의·프로필·연락처·자료를 폼으로 고친다. 저장하면 세컨브레인 저장소의 `6_발행`에 적힌다
 - `scripts/export.mjs` — 세컨브레인 → `content/` 옮기기 (공개 표시 확인, 옵시디언 링크 바꾸기)

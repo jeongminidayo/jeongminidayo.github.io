@@ -1,5 +1,50 @@
 ---
-import Desktop from '../layouts/Desktop.astro';
+import Site from '../layouts/Site.astro';
+import { getAbout } from '../lib/data';
+
+const about = getAbout();
+const mail = about.contacts.find((c) => c.href.startsWith('mailto:'));
+const rest = about.contacts.filter((c) => c !== mail);
 ---
 
-<Desktop title="연락" open={['contact']} />
+<Site title="연락" at="/contact/">
+  <div class="page">
+    <p class="eye">CONTACT</p>
+    <h1>연락</h1>
+    <p class="lead">강의나 제작은 원하는 날짜와 주제, 인원을 같이 적어 주세요</p>
+    {mail && (
+      <section class="ask">
+        <div><p class="ak">{mail.label}</p><p class="at">{mail.value}</p></div>
+        <div class="acts">
+          <button type="button" class="abtn line" data-copy={mail.value}>주소 복사</button>
+          <a class="abtn" href={mail.href}>메일 쓰기<i aria-hidden="true">›</i></a>
+        </div>
+      </section>
+    )}
+    <ul class="clist">
+      {rest.map((c) => (
+        <li class="crow">
+          <div class="x"><p class="t">{c.label}</p><p class="s">{c.value || '준비 중'}</p></div>
+          {c.copy && <button type="button" class="get" data-copy={c.value}>복사</button>}
+          {c.href && <a class="get" href={c.href} target={c.href.startsWith('http') ? '_blank' : undefined} rel="me noopener">열기 ›</a>}
+        </li>
+      ))}
+    </ul>
+    <p class="sr" role="status" id="said"></p>
+  </div>
+</Site>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) => {
+    const label = b.textContent!;
+    b.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(b.dataset.copy!);
+        b.textContent = '복사했습니다';
+      } catch {
+        b.textContent = '길게 눌러 복사해 주세요';
+      }
+      document.getElementById('said')!.textContent = b.textContent;
+      setTimeout(() => (b.textContent = label), 1800);
+    });
+  });
+</script>

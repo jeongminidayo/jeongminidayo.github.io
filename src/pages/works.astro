@@ -1,0 +1,20 @@
+---
+import Site from '../layouts/Site.astro';
+import CardView from '../components/Card.astro';
+import Chips from '../components/Chips.astro';
+import { getListed, workCard } from '../lib/data';
+
+const works = await getListed('works');
+const kinds = [...new Set(works.map((w) => w.data.kind).filter(Boolean))];
+---
+
+<Site title="만든 것" at="/works/">
+  <div class="page" data-filter="url">
+    <p class="eye">WORKS</p>
+    <h1>만든 것</h1>
+    <p class="lead">말로 시켜서 만들고 올린 것들입니다</p>
+    {kinds.length > 1 && <Chips kinds={kinds} label="종류로 골라 보기" />}
+    {works.length > 0 ? <div class="cards">{works.map((w) => <CardView card={workCard(w)} />)}</div> : <p class="empty">아직 올린 것이 없습니다.</p>}
+  </div>
+</Site>
+<script>import '../scripts/filter';</script>

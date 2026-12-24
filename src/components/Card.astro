@@ -1,0 +1,22 @@
+---
+import type { Card } from '../lib/data';
+import { isOut } from '../lib/data';
+import Glass from './Glass.astro';
+interface Props { card: Card; group?: string; top?: boolean; hidden?: boolean }
+const { card, group, top = false, hidden = false } = Astro.props;
+const out = isOut(card.href);
+---
+<a class="cd" href={card.href} target={out ? '_blank' : undefined} rel={out ? 'noopener' : undefined} data-kind={group ?? card.kind} data-top={top ? '' : undefined} hidden={hidden}>
+  <div class:list={['th', { ph: !card.image }]}>
+    {card.image ? <img src={card.image} alt="" width="800" height="450" loading="lazy" decoding="async" /> : <Glass name="ai" />}
+  </div>
+  <div class="bd">
+    <p class="k">{card.kind}</p>
+    <h3>{card.title}</h3>
+    {card.desc && <p class="m">{card.desc}</p>}
+    <div class="ft">
+      <span class="via">{card.via}<i aria-hidden="true">›</i></span>
+      {card.tags.length > 0 && <span class="tags">{card.tags.map((t, i) => <span class:list={['tg', { b: i === 0 }]}>{t}</span>)}</span>}
+    </div>
+  </div>
+</a>

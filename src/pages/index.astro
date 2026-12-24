@@ -1,5 +1,171 @@
 ---
-import Desktop from '../layouts/Desktop.astro';
+// 첫 화면. 순서: 큰 배너 → 아이콘 여덟 → 소개 카드 → 만든 것 → 글·강의 두 칸 → 연락 띠 → 책 줄
+import Site from '../layouts/Site.astro';
+import Glass from '../components/Glass.astro';
+import CardView from '../components/Card.astro';
+import Chips from '../components/Chips.astro';
+import { getAbout, getPosts, getListed, getLecturesLinked, lectureCount, recentLectures, postKind, workCard, postCard, isOut } from '../lib/data';
+import { banners, path, honors, book } from '../data/home';
+
+const about = getAbout();
+const posts = await getPosts();
+const works = await getListed('works');
+const lectures = await getLecturesLinked();
+const count = lectureCount();
+
+// 배너가 끝없이 돌게 앞뒤에 두 장씩 더 붙인다.
+const slides = [...banners.slice(-2), ...banners, ...banners.slice(0, 2)];
+
+// 아이콘 여덟: 그 갈래에 하나뿐이면 목록을 거치지 않고 바로 그것으로 보낸다.
+const workHref = (k: string) => {
+  const list = works.filter((w) => w.data.kind === k);
+  return list.length === 1 && list[0].data.link ? list[0].data.link : `/works/?k=${encodeURIComponent(k)}`;
+};
+const hasWork = (k: string) => works.some((w) => w.data.kind === k);
+const hasPost = (k: string) => posts.some((p) => postKind(p) === k);
+const cats = [
+  { icon: 'card', label: '카드뉴스', href: workHref('카드뉴스'), on: hasWork('카드뉴스') },
+  { icon: 'web', label: '웹사이트', href: workHref('웹사이트'), on: hasWork('웹사이트') },
+  { icon: 'book', label: '컬러링북', href: workHref('컬러링북'), on: hasWork('컬러링북') },
+  { icon: 'video', label: '영상', href: workHref('영상'), on: hasWork('영상') },
+  { icon: 'ai', label: 'AI 글', href: '/posts/?k=AI', on: hasPost('AI') },
+  { icon: 'film', label: '영화', href: `/posts/?k=${encodeURIComponent('영화')}`, on: hasPost('영화') },
+  { icon: 'food', label: '맛집', href: `/posts/?k=${encodeURIComponent('맛집')}`, on: hasPost('맛집') },
+  { icon: 'talk', label: '강의', href: '/lectures/', on: lectures.rows.length > 0 },
+].filter((c) => c.on);
+
+// 카드 줄: 「전체」는 만든 것 종류마다 가장 새것 하나씩. 거르기를 누르면 그 갈래의 새것 다섯.
+const MAX = 5;
+const group = (k: string) => (k === '카드뉴스' ? '카드뉴스' : '사이트·책·영상');
+const firsts = works.filter((w, i) => works.findIndex((x) => x.data.kind === w.data.kind) === i).slice(0, MAX);
+const picks = new Set([...firsts, ...works.filter((w) => !firsts.includes(w))].slice(0, MAX));
+const seen: Record<string, number> = {};
+const room = (g: string) => (seen[g] = (seen[g] || 0) + 1) <= MAX;
+const cards = [
+  ...works.map((w) => ({ card: workCard(w), g: group(w.data.kind), top: picks.has(w) })),
+  ...posts
+    // 만든 것이 다섯이 안 되면 새 글로 빈자리를 채운다
+    .map((p, i) => ({ card: postCard(p), g: { AI: 'AI 글', 영화: '영화', 맛집: '맛집' }[postKind(p)] || '', top: i < MAX - picks.size }))
+    .filter((c) => c.g || c.top),
+].filter((c) => room(c.g) || c.top);
+const groups = ['카드뉴스', '사이트·책·영상', 'AI 글', '영화', '맛집'].filter((g) => cards.some((c) => c.g === g));
+
+const recentPosts = posts.slice(0, 5);
+const recent = recentLectures(lectures.rows, 5);
+const md = (d: string) => ({ m: `${Number(d.slice(5, 7))}월`, d: String(Number(d.slice(8, 10))) });
 ---
 
-<Desktop open="home" lock />
+<Site home>
+  <h1 class="sr">{about.name}</h1>
+  <section class="car" aria-roledescription="carousel" aria-label="대표로 보여 줄 것">
+    <div class="trk">
+      {
+        slides.map((b, i) => {
+          const real = i >= 2 && i < 2 + banners.length;
+          return (
+            <a class="sl" href={b.href} target={isOut(b.href) ? '_blank' : undefined} rel={isOut(b.href) ? 'noopener' : undefined}
+              style={`--tint:${b.tint};--sh:${b.shadow};--dim:${i === 2 ? 0 : 0.45}`} tabindex={i === 2 ? undefined : -1} aria-hidden={i === 2 ? undefined : 'true'} data-real={real ? i - 2 : undefined} draggable="false">
+              <picture>
+                <source media="(max-width: 640px)" srcset={`/home/${b.id}-ph.jpg`} width="1074" height="760" />
+                <img src={`/home/${b.id}-pc.jpg`} alt="" width="2448" height="904" loading={i === 2 ? 'eager' : 'lazy'} fetchpriority={i === 2 ? 'high' : undefined} decoding="async" draggable="false" />
+              </picture>
+              <span class="cap"><span>{b.small}</span><strong>{b.big}</strong></span>
+            </a>
+          );
+        })
+      }
+    </div>
+    <div class="ctl cnt" aria-hidden="true"><b>01</b>/<span>{String(banners.length).padStart(2, '0')}</span></div>
+    <div class="ctl arr">
+      <button type="button" data-go="-1" aria-label="이전 배너"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg></button>
+      <button type="button" data-toggle aria-label="배너 넘김 멈추기"><svg class="stop" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5v9M10.5 3.5v9" /></svg><svg class="play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.4v9.2L12.6 8z" /></svg></button>
+      <button type="button" data-go="1" aria-label="다음 배너"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg></button>
+    </div>
+  </section>
+
+  <div class="in">
+    <nav class="cats" style={`--n:${cats.length}`} aria-label="갈래로 보기">
+      {cats.map((c) => (
+        <a class="cat" href={c.href} target={isOut(c.href) ? '_blank' : undefined} rel={isOut(c.href) ? 'noopener' : undefined}><Glass name={c.icon} />{c.label}</a>
+      ))}
+    </nav>
+
+    <section class="pro" aria-label="소개">
+      <a class="who" href="/about/">
+        <span class="av">{about.photo && <img src={about.photo} alt="" width="60" height="60" />}</span>
+        <span><strong class="nm">{about.name}</strong><span class="rl">{about.tagline}</span></span>
+      </a>
+      <ol class="path">
+        {path.map((p, i) => <li class:list={{ now: i === path.length - 1 }}><i aria-hidden="true"></i><span>{p.label}<small>{p.year}</small></span></li>)}
+      </ol>
+      <ul class="hon">
+        {honors.map((h) => <li><b>{h.b.replace('{강의 횟수}', String(count))}</b><small>{h.s}</small></li>)}
+      </ul>
+    </section>
+
+    {cards.length > 0 && (
+      <section class="sec" data-filter aria-labelledby="h-works">
+        <p class="eye" aria-hidden="true">NEW</p>
+        <div class="sech"><h2 id="h-works">요즘 만든 것</h2>{works.length > 0 && <a class="more" href="/works/">모두 보기 ›</a>}</div>
+        <p class="lead">카드뉴스부터 컬러링북까지, 누르면 바로 열립니다</p>
+        <Chips kinds={groups} label="갈래로 골라 보기" />
+        <div class="cards">
+          {cards.map((c) => <CardView card={c.card} group={c.g} top={c.top} hidden={!c.top} />)}
+        </div>
+      </section>
+    )}
+
+    <div class="two">
+      <section class="lst" aria-labelledby="h-posts">
+        <h2 id="h-posts">최근 글 <span>{posts.length}편</span><a href="/posts/">모두 보기 ›</a></h2>
+        {recentPosts.map((p) => {
+          const d = md(p.data.date.toISOString().slice(0, 10));
+          return (
+            <a class="row" href={`/posts/${p.data.slug}/`}>
+              <span class="d"><small>{d.m}</small><b>{d.d}</b></span>
+              <span class="x"><span class="t">{p.data.title}</span><span class="s">{postKind(p)}</span></span>
+            </a>
+          );
+        })}
+      </section>
+      <section class="lst" aria-labelledby="h-lec">
+        <h2 id="h-lec">지난 강의 <span>{count}회</span><a href="/lectures/">모두 보기 ›</a></h2>
+        {recent.map((l) => {
+          const d = md(l.from);
+          const sub = [l.topic, l.days > 1 && `${l.days}일`, l.place].filter(Boolean) as string[];
+          return (
+            <a class="row" href={l.post ? `/posts/${l.post.slug}/` : '/lectures/'}>
+              <span class="d"><small>{d.m}</small><b>{d.d}</b></span>
+              <span class="x"><span class="t">{l.org}</span><span class="s">{sub.map((s, i) => <>{i > 0 && <i class="sep"></i>}{s}</>)}</span></span>
+            </a>
+          );
+        })}
+      </section>
+    </div>
+
+    <section class="ask" aria-label="문의">
+      <div><p class="ak">강의·제작 문의</p><p class="at">원하는 날짜와 주제, 인원을 메일로 남겨 주세요</p></div>
+      <a class="abtn" href="/contact/">문의 남기기<i aria-hidden="true">›</i></a>
+    </section>
+
+    <section class="sec" aria-labelledby="h-book">
+      <p class="eye" aria-hidden="true">BOOK</p>
+      <div class="sech"><h2 id="h-book">{book.title}</h2><a class="more" href={book.href} target="_blank" rel="noopener">검로드에서 보기 ›</a></div>
+      <p class="lead">{book.lead}</p>
+      <div class="books">
+        {book.pages.map((b) => (
+          <a class="bk" href={book.href} target="_blank" rel="noopener">
+            <span class="cv"><img src={b.img} alt="" width="510" height="680" loading="lazy" decoding="async" /></span>
+            <span class="k">{b.k}</span><strong>{b.t}</strong>
+          </a>
+        ))}
+      </div>
+    </section>
+    <div class="pad"></div>
+  </div>
+</Site>
+
+<script>
+  import '../scripts/filter';
+  import '../scripts/banner';
+</script>

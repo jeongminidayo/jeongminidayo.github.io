@@ -1,11 +1,12 @@
 ---
-import Desktop from '../layouts/Desktop.astro';
-import Window from '../components/Window.astro';
+import Site from '../layouts/Site.astro';
 ---
 
-<Desktop title="없는 주소">
-  <Window id="missing" title="없는 주소" open x={195} y={58} w={570}>
-    <p class="note">이 주소에는 아무것도 없습니다.</p>
-    <div class="win-foot"><a href="/">바탕화면으로</a></div>
-  </Window>
-</Desktop>
+<Site title="없는 주소" noindex>
+  <div class="page">
+    <p class="eye">404</p>
+    <h1>이 주소에는 아무것도 없습니다</h1>
+    <p class="lead">주소가 바뀌었거나 내린 글일 수 있습니다</p>
+    <p class="obtns"><a class="obtn" href="/">첫 화면으로 ›</a><a class="obtn" href="/posts/">글 보기 ›</a><a class="obtn" href="/works/">만든 것 보기 ›</a></p>
+  </div>
+</Site>

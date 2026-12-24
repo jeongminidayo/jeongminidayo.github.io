@@ -146,6 +146,11 @@ for (const [folder, outDir, key] of [['자료', 'files', 'files'], ['만든것',
       date: dateOf(n.data, file),
       desc: n.data['설명'] || '',
       link: attached || n.data['링크'] || '',
+      // 홈페이지 「만든 것」 카드에 쓰는 칸(2026-12-24). 그림은 `첨부/`에 넣은 파일 이름, 태그는 쉼표로 나눈다.
+      kind: n.data['분류'] || '',
+      image: (n.data['그림'] && useAttachment(n.data['그림'])) || '',
+      button: n.data['단추'] || '',
+      tags: n.data['태그'] || '',
       slug,
     });
     fs.writeFileSync(path.join(OUT, outDir, `${slug}.md`), front + '\n' + convertBody(n.body, publicPosts));

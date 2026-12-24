@@ -27,6 +27,11 @@ const listed = z.object({
   date: z.coerce.date(),
   desc: z.string().optional().default(''),
   link: z.string().optional().default(''),
+  // 만든 것 카드에만 쓰는 칸: 종류(거르기 단추), 그림, 단추 글자, 태그(쉼표로 나눔)
+  kind: z.string().optional().default(''),
+  image: z.string().optional().default(''),
+  button: z.string().optional().default(''),
+  tags: z.string().optional().default(''),
   slug: z.string(),
 });
 

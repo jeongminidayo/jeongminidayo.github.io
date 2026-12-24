@@ -1,5 +1,39 @@
 ---
-import Desktop from '../layouts/Desktop.astro';
+import Site from '../layouts/Site.astro';
+import { getLecturesLinked, lecturesByYear, lectureCount } from '../lib/data';
+
+const { rows } = await getLecturesLinked();
+const years = lecturesByYear(rows);
 ---
 
-<Desktop title="강의" open={['lectures']} />
+<Site title="강의" at="/lectures/">
+  <div class="page">
+    <p class="eye">LECTURES</p>
+    <h1>강의</h1>
+    <p class="lead">기업·기관 출강 {lectureCount()}회. 이름을 누르면 후기가 열리는 곳도 있습니다</p>
+    {years.map((y) => (
+      <section>
+        <h2 class="lec-y">{y.year}</h2>
+        <ul>
+          {y.rows.map((l) => {
+            const Row = l.post ? 'a' : 'div';
+            return (
+              <li>
+                <Row class="lr" href={l.post ? `/posts/${l.post.slug}/` : undefined}>
+                  <time datetime={l.from}>{l.from.slice(5).replace('-', '.')}</time>
+                  <p><b>{l.org}</b> <span>{[l.place, l.topic !== l.org && l.topic].filter(Boolean).join(' · ')}</span></p>
+                  <span class="tags">{l.post && <span class="tg b">후기</span>}<span class="tg" data-upcoming={l.from} hidden>예정</span></span>
+                </Row>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    ))}
+  </div>
+</Site>
+<script>
+  // 아직 안 지난 날짜에 「예정」을 붙인다(사이트를 다시 만들지 않아도 날짜가 지나면 사라지게 여기서 본다).
+  const today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+  document.querySelectorAll<HTMLElement>('[data-upcoming]').forEach((el) => (el.hidden = el.dataset.upcoming! <= today));
+</script>

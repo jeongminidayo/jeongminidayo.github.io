@@ -1,8 +1,7 @@
 ---
 import { render } from 'astro:content';
-import Desktop from '../../layouts/Desktop.astro';
-import Window from '../../components/Window.astro';
-import { getPosts, fmt } from '../../lib/data';
+import Site from '../../layouts/Site.astro';
+import { getPosts, postKind, fmt } from '../../lib/data';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
@@ -15,53 +14,27 @@ export async function getStaticPaths() {
 
 const { post, newer, older } = Astro.props;
 const { Content } = await render(post);
+const { source, threads } = post.data;
 ---
 
-<Desktop title={post.data.title} description={post.data.summary || undefined} ogType="article" noindex={!!post.data.source}>
-  <Window id="post" title="글" open sheet closeHref="/">
+<Site title={post.data.title} description={post.data.summary || undefined} ogType="article" noindex={!!source} at="/posts/">
+  <div class="page post">
     <article data-pagefind-body>
-      <p class="post-meta" data-pagefind-ignore>
-        {[post.data.kind, fmt(post.data.date)].filter(Boolean).join(' · ')}
-      </p>
-      <h1 class="post-title">{post.data.title}</h1>
-      <div class:list={['prose', { 'from-blog': post.data.source }]}><Content /></div>
-      {
-        post.data.source && (
-          <p class="post-source" data-pagefind-ignore>
-            <a href={post.data.source} target="_blank" rel="noopener">네이버 블로그에서 보기 →</a>
-            {post.data.threads && <a href={post.data.threads} target="_blank" rel="noopener">스레드에서 보기 →</a>}
-          </p>
-        )
-      }
-      {
-        !post.data.source && post.data.threads && (
-          <p class="post-source" data-pagefind-ignore>
-            <a href={post.data.threads} target="_blank" rel="noopener">스레드에서 보기 →</a>
-          </p>
-        )
-      }
+      <p class="meta" data-pagefind-ignore>{fmt(post.data.date)} · {postKind(post)}</p>
+      <h1>{post.data.title}</h1>
+      <div class:list={['prose', { 'from-blog': source }]}><Content /></div>
+      {(source || threads) && (
+        <p class="src" data-pagefind-ignore>
+          {source && <a class="obtn" href={source} target="_blank" rel="noopener">네이버 블로그에서 보기 ›</a>}
+          {threads && <a class="obtn" href={threads} target="_blank" rel="noopener">스레드에서 보기 ›</a>}
+        </p>
+      )}
     </article>
-    {
-      (older || newer) && (
-        <nav class="post-nav" aria-label="앞뒤 글">
-          <div>
-            {older && (
-              <a href={`/posts/${older.data.slug}/`}>
-                <span>이전 글</span>
-                {older.data.title}
-              </a>
-            )}
-          </div>
-          <div class="next">
-            {newer && (
-              <a href={`/posts/${newer.data.slug}/`}>
-                <span>다음 글</span>
-                {newer.data.title}
-              </a>
-            )}
-          </div>
-        </nav>
-      )
-    }
-  </Window>
-</Desktop>
+    {(older || newer) && (
+      <nav class="pnav" aria-label="앞뒤 글">
+        <div>{older && <a href={`/posts/${older.data.slug}/`}><span>‹ 이전 글</span>{older.data.title}</a>}</div>
+        <div class="next">{newer && <a href={`/posts/${newer.data.slug}/`}><span>다음 글 ›</span>{newer.data.title}</a>}</div>
+      </nav>
+    )}
+  </div>
+</Site>

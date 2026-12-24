@@ -1,7 +1,6 @@
 ---
-import Desktop from '../layouts/Desktop.astro';
-import Window from '../components/Window.astro';
-import { getPosts, fmt } from '../lib/data';
+import Site from '../layouts/Site.astro';
+import { getPosts, postKind, fmt } from '../lib/data';
 
 const posts = await getPosts();
 const months = new Map<string, typeof posts>();
@@ -11,25 +10,19 @@ for (const p of posts) {
 }
 ---
 
-<Desktop title="월별로 보기">
-  <Window id="archive" title="월별로 보기" open x={195} y={58} w={570}>
-    {
-      [...months].map(([month, list]) => (
-        <>
-          <p class="month">{month}</p>
-          <ul class="rows">
-            {list.map((p) => (
-              <li>
-                <span class="t">
-                  <a href={`/posts/${p.data.slug}/`}>{p.data.title}</a>
-                  {p.data.kind && <span class="k">{p.data.kind}</span>}
-                </span>
-                <span class="d">{fmt(p.data.date).slice(5)}</span>
-              </li>
-            ))}
-          </ul>
-        </>
-      ))
-    }
-  </Window>
-</Desktop>
+<Site title="월별로 보기" at="/posts/">
+  <div class="page">
+    <p class="eye">ARCHIVE</p>
+    <h1>월별로 보기</h1>
+    {[...months].map(([month, list]) => (
+      <section>
+        <h2 class="lec-y">{month}</h2>
+        <ul>
+          {list.map((p) => (
+            <li><a class="lr" href={`/posts/${p.data.slug}/`}><time datetime={p.data.date.toISOString().slice(0, 10)}>{fmt(p.data.date).slice(5)}</time><p><b>{p.data.title}</b></p><span class="tags"><span class="tg">{postKind(p)}</span></span></a></li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</Site>

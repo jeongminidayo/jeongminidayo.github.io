@@ -1,5 +1,22 @@
 ---
-import Desktop from '../layouts/Desktop.astro';
+import Site from '../layouts/Site.astro';
+import { getListed, fmt, isOut } from '../lib/data';
+
+const files = await getListed('files');
 ---
 
-<Desktop title="자료실" open={['files']} />
+<Site title="자료실" at="/files/">
+  <div class="page">
+    <p class="eye">FILES</p>
+    <h1>자료실</h1>
+    {files.length === 0 && <p class="empty">아직 올린 자료가 없습니다.</p>}
+    <ul class="clist">
+      {files.map((f) => (
+        <li class="crow">
+          <div class="x"><p class="t">{f.data.title}</p><p class="s">{[fmt(f.data.date), f.data.desc].filter(Boolean).join(' · ')}</p></div>
+          {f.data.link && <a class="get" href={f.data.link} target={isOut(f.data.link) ? '_blank' : undefined} rel="noopener">{f.data.link.startsWith('/attachments/') ? '받기' : '열기'} ›</a>}
+        </li>
+      ))}
+    </ul>
+  </div>
+</Site>

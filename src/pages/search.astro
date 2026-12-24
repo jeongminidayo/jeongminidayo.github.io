@@ -1,27 +1,64 @@
 ---
-import Desktop from '../layouts/Desktop.astro';
-import Window from '../components/Window.astro';
+// 글 본문은 pagefind 색인(npm run build 때 생김)으로, 만든 것과 강의는 이름으로 찾는다.
+import Site from '../layouts/Site.astro';
+import { getListed, getLecturesLinked, workCard } from '../lib/data';
+
+const works = (await getListed('works')).map(workCard).map((c) => ({ t: c.title, s: [c.kind, c.desc, ...c.tags].filter(Boolean).join(' · '), h: c.href }));
+const lectures = (await getLecturesLinked()).rows.map((l) => ({
+  t: l.org, s: [`강의 ${l.from.replaceAll('-', '.')}`, l.place, l.topic].filter(Boolean).join(' · '), h: l.post ? `/posts/${l.post.slug}/` : '/lectures/',
+}));
 ---
 
-<Desktop title="검색">
-  <Window id="search" title="검색" open x={195} y={58} w={570}>
-    <div class="search" id="search"></div>
-  </Window>
-</Desktop>
-
-<link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
-<script is:inline src="/pagefind/pagefind-ui.js"></script>
-<script is:inline>
-  // 검색 색인은 사이트를 만들 때(npm run build) 생긴다.
-  window.addEventListener('DOMContentLoaded', function () {
-    if (!window.PagefindUI) return;
-    new PagefindUI({
-      element: '#search',
-      showSubResults: false,
-      showImages: false,
-      translations: { placeholder: '검색', zero_results: '[SEARCH_TERM] 결과 없음' },
-    });
-    var input = document.querySelector('#search input');
-    if (input) input.focus();
-  });
+<Site title="검색" noindex>
+  <div class="page">
+    <p class="eye">SEARCH</p>
+    <h1>검색</h1>
+    <form class="search" role="search" action="/search/" id="sf">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6" /><path d="m10.6 10.6 3.4 3.4" /></svg>
+      <input type="search" name="q" id="q" placeholder="찾을 말을 적어 주세요" aria-label="찾을 말" autocomplete="off" />
+    </form>
+    <p class="empty" id="state" role="status">글, 만든 것, 강의에서 찾습니다.</p>
+    <ul class="clist" id="res"></ul>
+  </div>
+</Site>
+<script is:inline define:vars={{ items: [...works, ...lectures] }}>
+  (function () {
+    var q = document.getElementById('q'), res = document.getElementById('res'), state = document.getElementById('state');
+    var turn = 0, timer, pf;
+    var flat = function (t) { return t.toLowerCase().replace(/\s+/g, ''); };
+    var row = function (o) {
+      var li = document.createElement('li'), a = document.createElement('a'), t = document.createElement('p'), s = document.createElement('p');
+      a.className = 'sr-row'; a.href = o.h; t.className = 't'; s.className = 's';
+      if (/^https?:/.test(o.h)) { a.target = '_blank'; a.rel = 'noopener'; }
+      t.textContent = o.t;
+      if (o.html) s.innerHTML = o.html; else s.textContent = o.s;
+      a.append(t, s); li.append(a);
+      return li;
+    };
+    async function run() {
+      var text = q.value.trim(), mine = ++turn;
+      history.replaceState(null, '', text ? '?q=' + encodeURIComponent(text) : location.pathname);
+      if (!text) { res.replaceChildren(); state.textContent = '글, 만든 것, 강의에서 찾습니다.'; return; }
+      var words = text.split(/\s+/).map(flat);
+      var hits = items.filter(function (o) { var all = flat(o.t + o.s); return words.every(function (w) { return all.includes(w); }); });
+      var posts = [];
+      try {
+        pf = pf || (await import('/pagefind/pagefind.js'));
+        var r = await pf.search(text);
+        posts = (await Promise.all(r.results.slice(0, 20).map(function (x) { return x.data(); })))
+          // 색인은 앞 글자만 비슷해도 잡으니, 찾은 말이 실제로 들어 있는 글만 남긴다
+          .filter(function (d) { var all = flat(d.meta.title + d.content); return words.every(function (w) { return all.includes(w); }); })
+          .slice(0, 12)
+          .map(function (d) { return { t: d.meta.title, html: d.excerpt, h: d.url }; });
+      } catch (e) {}
+      if (mine !== turn) return;
+      var all = posts.concat(hits.slice(0, 30));
+      res.replaceChildren.apply(res, all.map(row));
+      state.textContent = all.length ? all.length + '개 찾았습니다.' : '「' + text + '」로 찾은 것이 없습니다.';
+    }
+    document.getElementById('sf').addEventListener('submit', function (e) { e.preventDefault(); run(); });
+    q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(run, 180); });
+    q.value = new URLSearchParams(location.search).get('q') || '';
+    if (q.value) run(); else q.focus();
+  })();
 </script>

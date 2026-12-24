@@ -1,5 +1,29 @@
 ---
-import Desktop from '../layouts/Desktop.astro';
+import Site from '../layouts/Site.astro';
+import { getAbout, aboutGroups, rowHtml } from '../lib/data';
+
+const about = getAbout();
+const groups = aboutGroups(about.rows);
+const paragraphs = about.body.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+const links = about.contacts.filter((c) => c.href && !c.href.startsWith('mailto:') && !c.href.startsWith('tel:'));
 ---
 
-<Desktop title="프로필" open={['about']} />
+<Site title="소개" at="/about/">
+  <div class="page">
+    <div class="abt">
+      {about.photo && <img src={about.photo} alt={`${about.name} 사진`} width="132" height="132" />}
+      <div><p class="eye">ABOUT</p><h1>{about.name}</h1>{about.tagline && <p class="lead">{about.tagline}</p>}</div>
+    </div>
+    {paragraphs.length > 0 && <div class="prose">{paragraphs.map((p) => <p>{p}</p>)}</div>}
+    <div class="defs">
+      {groups.map((g) => (
+        <section><h2>{g.label}</h2><ul>{g.values.map((v) => <li set:html={rowHtml(v)} />)}</ul></section>
+      ))}
+    </div>
+    <div class="obtns">
+      {about.resume && <a class="obtn" href={about.resume} target="_blank" rel="noopener">이력서 PDF ›</a>}
+      {links.map((c) => <a class="obtn" href={c.href} target="_blank" rel="me noopener">{c.label} ›</a>)}
+      <a class="obtn" href="/contact/">연락 ›</a>
+    </div>
+  </div>
+</Site>

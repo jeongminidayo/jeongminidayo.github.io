@@ -52,7 +52,7 @@ const plainRow = (v: string) => v.replace(/\[([^\]]+)\]\([^\s)]+\)/g, '$1');
 // 지난 강의 수: 오늘까지 한 것만, 같은 기관에 이어진 날은 한 건으로 센다.
 export function lectureCount() {
   const today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10); // 한국 시간 기준
-  const raw: LectureRow[] = read('lectures.json');
+  const raw = readLectures();
   const rows = raw.filter((r) => r.date <= today).sort((a, b) => (a.date < b.date ? -1 : 1));
   let n = 0;
   let prev: LectureRow | null = null;
@@ -83,6 +83,8 @@ export function siteDescription(about: About) {
 }
 
 type LectureRow = { date: string; org: string; topic: string; role: string; place?: string };
+// 강의 연습 삼아 한 발표는 출강이 아니라 세지도 보여 주지도 않는다(12/6 독서모임 발표가 섞여 있었다, 2026-12-24).
+const readLectures = (): LectureRow[] => (read('lectures.json') as LectureRow[]).filter((r) => !/강의 연습/.test(`${r.org} ${r.topic}`));
 export type Lecture = {
   from: string; to: string; org: string; topic: string; role: string; place: string; days: number;
   /** 이 강의 후기 글. 있으면 강의 창에서 기관 이름을 누르면 그 글로 간다. */
@@ -91,7 +93,7 @@ export type Lecture = {
 
 // 대표님 사이트(paperlogy.blog/lectures)처럼 강의한 날마다 한 줄씩 둔다 — 이어진 날도 묶지 않는다(2026-10-18 정민).
 export function getLectures(): { rows: Lecture[]; total: number } {
-  const raw: LectureRow[] = read('lectures.json');
+  const raw = readLectures();
   const rows: Lecture[] = [...raw]
     .sort((a, b) => (a.date < b.date ? 1 : -1))
     .map((r) => ({ from: r.date, to: r.date, org: r.org, topic: r.topic, role: r.role, place: r.place || '', days: 1 }));
@@ -160,4 +162,62 @@ export async function getListed(name: 'files' | 'works') {
   if (!hasNotes(name)) return [];
   const items = await getCollection(name);
   return items.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+}
+
+// ── 첫 화면과 목록에서 같이 쓰는 도우미(2026-12-24) ──
+
+/** 오늘(한국 시간) 날짜. 사이트는 매일 0시 10분에 다시 만들어지므로 지난 강의·예정 강의가 저절로 갈린다. */
+export const todayKST = () => new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+
+type PostEntry = Awaited<ReturnType<typeof getPosts>>[number];
+type WorkEntry = Awaited<ReturnType<typeof getListed>>[number];
+
+/** 글 갈래. 블로그 분류는 「문화생활」 하나라 영화와 맛집을 제목·본문으로 나눈다. */
+export function postKind(p: PostEntry) {
+  if (p.data.title.includes('맛집')) return '맛집';
+  if ((p.body || '').includes('🎬')) return '영화';
+  return p.data.kind || '글';
+}
+
+/** 글에 처음 나오는 그림. 목록의 작은 그림으로 쓴다. */
+export const postImage = (p: PostEntry) => ((p.body || '').match(/!\[[^\]]*\]\((\/attachments\/[^)\s]+)\)/) || [, ''])[1] || '';
+
+/** 목록에 보일 요약. 블로그 첫 인사·별점·예고편·결말 안내 줄은 빼고, 말이 중간에 끊겼으면 말줄임표를 붙인다. */
+export function postSummary(p: PostEntry) {
+  const text = (p.data.summary || '')
+    .replace(/안녕하세요\s*밍인데요[\s,.!🥴]*/gu, '')
+    .replace(/[★☆]+\s*[\d.]+\s*\/\s*5/g, '')
+    .replace(/▼[^▼]*▼/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const kept = text.split(/(?<=[.!?])\s+/).filter((t) => !/※|결말|줄을/.test(t)).join(' ').trim();
+  return kept && !/[.!?…]$/.test(kept) ? `${kept}…` : kept;
+}
+
+export const tagsOf = (w: WorkEntry) => w.data.tags.split(',').map((t) => t.trim()).filter(Boolean);
+export const isOut = (url: string) => /^https?:\/\//.test(url);
+
+export type Card = { kind: string; title: string; desc: string; image: string; href: string; via: string; tags: string[]; date: string };
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+export const workCard = (w: WorkEntry): Card => ({
+  kind: w.data.kind, title: w.data.title, desc: w.data.desc, image: w.data.image, href: w.data.link || '/works/',
+  via: w.data.button || '보러 가기', tags: tagsOf(w), date: iso(w.data.date),
+});
+export const postCard = (p: PostEntry): Card => ({
+  kind: postKind(p), title: p.data.title, desc: postSummary(p), image: postImage(p), href: `/posts/${p.data.slug}/`,
+  via: '글 읽기', tags: [], date: iso(p.data.date),
+});
+
+/** 첫 화면의 지난 강의: 같은 기관에 이어진 날은 한 줄로 묶어 여러 기관이 보이게 한다(강의 화면은 날마다 한 줄). */
+export function recentLectures(rows: Lecture[], count: number) {
+  const past = rows.filter((r) => r.from <= todayKST());
+  const out: (Lecture & { first: string })[] = [];
+  for (const r of past) {
+    const last = out.at(-1);
+    if (last && last.org === r.org && (Date.parse(last.first) - Date.parse(r.from)) / 86400000 === 1) {
+      last.first = r.from; last.days += 1; last.post ||= r.post;
+    } else out.push({ ...r, first: r.from });
+    if (out.length > count) break;
+  }
+  return out.slice(0, count);
 }

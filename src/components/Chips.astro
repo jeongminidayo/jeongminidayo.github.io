@@ -1,0 +1,12 @@
+---
+// 거르기 단추 줄. 부모에 data-filter를 붙이면 src/scripts/filter.ts가 움직인다.
+interface Props { kinds: string[]; label: string }
+const { kinds, label } = Astro.props;
+---
+<div class="chips" role="group" aria-label={label}>
+  {['전체', ...kinds].map((k, i) => (
+    <button type="button" class="chip" data-k={i === 0 ? '' : k} aria-pressed={i === 0 ? 'true' : 'false'}>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" /></svg>{k}
+    </button>
+  ))}
+</div>
