@@ -1,6 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { getCollection } from 'astro:content';
+import { showCareerMeta } from '../data/home';
+import { featuredBySlug } from '../data/works';
 
 const read = (name: string) => JSON.parse(fs.readFileSync(path.join(process.cwd(), 'content', name), 'utf8'));
 
@@ -79,7 +81,9 @@ export function aboutGroups(rows: About['rows']) {
 export function siteDescription(about: About) {
   const text = about.body.replace(/\s+/g, ' ').trim();
   if (text) return text;
-  return [about.tagline, ...aboutGroups(about.rows).map((g) => `${g.label} ${g.values.map(plainRow).join(', ')}`)].filter(Boolean).join(' · ');
+  const rows = showCareerMeta ? about.rows : about.rows.filter((r) => r.label !== '소속' && r.label !== 'AI 강의');
+  const tag = showCareerMeta ? about.tagline : '';
+  return [tag, ...aboutGroups(rows).map((g) => `${g.label} ${g.values.map(plainRow).join(', ')}`)].filter(Boolean).join(' · ');
 }
 
 type LectureRow = { date: string; org: string; topic: string; role: string; place?: string };
@@ -197,12 +201,28 @@ export function postSummary(p: PostEntry) {
 export const tagsOf = (w: WorkEntry) => w.data.tags.split(',').map((t) => t.trim()).filter(Boolean);
 export const isOut = (url: string) => /^https?:\/\//.test(url);
 
-export type Card = { kind: string; title: string; desc: string; image: string; href: string; via: string; tags: string[]; date: string };
+export type Card = { kind: string; title: string; desc: string; image: string; href: string; via: string; tags: string[]; date: string; wip?: boolean };
 const iso = (d: Date) => d.toISOString().slice(0, 10);
-export const workCard = (w: WorkEntry): Card => ({
-  kind: w.data.kind, title: w.data.title, desc: w.data.desc, image: w.data.image, href: w.data.link || '/works/',
-  via: w.data.button || '보러 가기', tags: tagsOf(w), date: iso(w.data.date),
-});
+export const workCard = (w: WorkEntry): Card => {
+  const detail = featuredBySlug.get(w.data.slug);
+  if (detail) {
+    return {
+      kind: detail.kind,
+      title: detail.title,
+      desc: detail.cardDesc,
+      image: detail.hero.src,
+      href: `/works/${detail.slug}/`,
+      via: detail.cardVia,
+      tags: detail.cardTags,
+      date: detail.date,
+      wip: detail.wip,
+    };
+  }
+  return {
+    kind: w.data.kind, title: w.data.title, desc: w.data.desc, image: w.data.image, href: w.data.link || '/works/',
+    via: w.data.button || '보러 가기', tags: tagsOf(w), date: iso(w.data.date),
+  };
+};
 export const postCard = (p: PostEntry): Card => ({
   kind: postKind(p), title: p.data.title, desc: postSummary(p), image: postImage(p), href: `/posts/${p.data.slug}/`,
   via: '글 읽기', tags: [], date: iso(p.data.date),

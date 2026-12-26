@@ -2,7 +2,8 @@
 // 모든 화면의 틀. 대표님 홈페이지(paperlogy.co.kr)를 따른다(2026-12-24 정민): 첫 화면은 알림 띠와 두 줄 머리, 안쪽 화면은 붙어 다니는 한 줄 머리, 발은 같다.
 import '../styles/site.css';
 import { getPosts, getListed, getAbout, postKind, siteDescription, isOut } from '../lib/data';
-import { strip, quick, CLIP } from '../data/home';
+import { strip, quick, CLIP, showCareerMeta } from '../data/home';
+import { bindPunct } from '../lib/typo';
 
 interface Props {
   title?: string;
@@ -42,8 +43,9 @@ const foot = [
   { label: '관리', href: '/admin/' },
 ];
 
-// 첫 화면 탭 제목은 「이름 | 한 줄 소개」(정민이 쓴 한 줄 소개가 있을 때만)
-const pageTitle = title ? `${title} | ${about.name}` : about.tagline ? `${about.name} | ${about.tagline}` : about.name;
+// 첫 화면 탭 제목은 「이름 | 한 줄 소개」(소속·직함 스위치가 켜져 있을 때만)
+const tagline = showCareerMeta ? about.tagline : '';
+const pageTitle = title ? `${title} | ${about.name}` : tagline ? `${about.name} | ${tagline}` : about.name;
 const pageDesc = description || siteDescription(about);
 const canonical = new URL(Astro.url.pathname, Astro.site);
 // 이미지를 바꾸면 ?v= 숫자를 올린다 — 카톡·페북이 옛 이미지를 붙들고 있지 않게.
@@ -101,8 +103,8 @@ const GLASS = '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>';
   <body class:list={{ home }}>
     <a class="skip" href="#main">본문으로 바로 가기</a>
     {home && strip && (
-      <a class="strip" href={strip.href} target={isOut(strip.href) ? '_blank' : undefined} rel="noopener">
-        <b>{strip.title}</b><span>{strip.text}</span><i>{strip.go} ›</i>
+      <a class="strip" href={strip.href} target={isOut(strip.href) ? '_blank' : undefined} rel={isOut(strip.href) ? 'noopener' : undefined}>
+        <b set:html={bindPunct(strip.title)} /><span set:html={bindPunct(strip.text)} /><i>{strip.go} ›</i>
       </a>
     )}
     {home ? (
@@ -146,7 +148,7 @@ const GLASS = '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>';
           </div>
           {menu.map((m) => <a href={m.href}>{m.label}</a>)}
           <div class="quick">
-            {quick.map((q) => <a href={q.href} target="_blank" rel="noopener"><b class:list={{ dark: q.dark }}>{q.tag}</b>{q.label}</a>)}
+            {quick.map((q) => <a href={q.href} target={isOut(q.href) ? '_blank' : undefined} rel={isOut(q.href) ? 'noopener' : undefined}><b class:list={{ dark: q.dark }}>{q.tag}</b>{q.label}</a>)}
           </div>
         </nav>
       </header>
@@ -188,7 +190,7 @@ const GLASS = '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>';
         <div class="ftop">
           <div>
             <a class="fb" href="/">{about.name}</a>
-            {about.tagline && <p>{about.tagline}</p>}
+            {tagline && <p>{tagline}</p>}
           </div>
           <nav class="flinks" aria-label="바깥 링크">
             {foot.map((l) => <a href={l.href} target={isOut(l.href) ? '_blank' : undefined} rel={isOut(l.href) ? 'me noopener' : undefined}>{l.label}</a>)}

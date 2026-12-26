@@ -1,0 +1,115 @@
+---
+import Site from '../../layouts/Site.astro';
+import { featuredWorks, type WorkDetail } from '../../data/works';
+import { bindPunct } from '../../lib/typo';
+
+export function getStaticPaths() {
+  return featuredWorks.map((work) => ({
+    params: { slug: work.slug },
+    props: { work },
+  }));
+}
+
+interface Props {
+  work: WorkDetail;
+}
+const { work } = Astro.props;
+const others = featuredWorks.filter((w) => w.slug !== work.slug);
+---
+
+<Site title={work.title} description={work.oneLine} at="/works/">
+  <div class="page wk-page">
+    <p class="wk-crumb fu"><a href="/works/">← 만든 것</a></p>
+
+    <header class="wk-hd fu">
+      <div class="wk-meta">
+        <span class="eye">{work.kind}</span>
+        <span class:list={['wk-badge', { wip: work.wip }]}>{work.status}</span>
+      </div>
+      <h1 set:html={bindPunct(work.title)} />
+    </header>
+
+    <figure class="wk-hero fu">
+      <img src={work.hero.src} alt={work.hero.alt} width="1280" height="720" loading="eager" fetchpriority="high" />
+    </figure>
+
+    <p class="wk-one fu" set:html={bindPunct(work.oneLine)} />
+
+    <section class="wk-sec fu" aria-labelledby="wk-why">
+      <h2 id="wk-why">왜 만들었나</h2>
+      <div class="wk-prose">
+        {work.why.paragraphs.map((p) => <p set:html={bindPunct(p)} />)}
+      </div>
+      {work.why.placeholder && (
+        <div class="slot-note" role="note">
+          <span class="slot-tag">정민 문장 자리</span>
+          <p set:html={bindPunct(work.why.placeholder.replace(/^정민 문장 자리\s*—\s*/, ''))} />
+        </div>
+      )}
+    </section>
+
+    <section class="wk-sec fu" aria-labelledby="wk-how">
+      <h2 id="wk-how">{work.howHeading}</h2>
+      <ul class="wk-grid">
+        {work.features.map((f) => (
+          <li>
+            <h3 set:html={bindPunct(f.title)} />
+            <p set:html={bindPunct(f.text)} />
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="wk-sec fu" aria-labelledby="wk-scenes">
+      <h2 id="wk-scenes">실제 장면</h2>
+      <div class:list={['wk-scenes', `is-${work.sceneLayout}`]}>
+        {work.scenes.map((sc) => (
+          <figure class="wk-fig">
+            <div class="wk-frame">
+              <img src={sc.src} alt={sc.alt} decoding="async" />
+            </div>
+            <figcaption set:html={bindPunct(sc.caption)} />
+          </figure>
+        ))}
+      </div>
+    </section>
+
+    <section class="wk-cta fu" aria-label="바로 가기">
+      <div class="wk-cta-btns">
+        <a
+          class="obtn primary"
+          href={work.cta.href}
+          target={work.cta.external ? '_blank' : undefined}
+          rel={work.cta.external ? 'noopener' : undefined}
+        >
+          <span set:html={bindPunct(work.cta.label)} /> ›
+        </a>
+        {work.secondaryCta && (
+          <a
+            class="obtn"
+            href={work.secondaryCta.href}
+            target={work.secondaryCta.external ? '_blank' : undefined}
+            rel={work.secondaryCta.external ? 'noopener' : undefined}
+          >
+            <span set:html={bindPunct(work.secondaryCta.label)} /> ›
+          </a>
+        )}
+      </div>
+      {work.cta.note && <p class="wk-cta-note" set:html={bindPunct(work.cta.note)} />}
+    </section>
+
+    <nav class="wk-more fu" aria-label="다른 만든 것">
+      <h2>다른 만든 것</h2>
+      <div class="wk-more-list">
+        {others.map((o) => (
+          <a class="wk-more-item" href={`/works/${o.slug}/`}>
+            <span class="wk-more-k">{o.kind}{o.wip ? ' · 만드는 중' : ''}</span>
+            <strong set:html={bindPunct(o.title)} />
+            <span class="wk-more-d" set:html={bindPunct(o.cardDesc)} />
+          </a>
+        ))}
+      </div>
+      <p class="back"><a href="/works/">← 만든 것 모두 보기</a></p>
+    </nav>
+  </div>
+</Site>

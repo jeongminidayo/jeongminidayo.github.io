@@ -3,9 +3,17 @@ import Site from '../layouts/Site.astro';
 import CardView from '../components/Card.astro';
 import Chips from '../components/Chips.astro';
 import { getListed, workCard } from '../lib/data';
+import { featuredWorks } from '../data/works';
 
 const works = await getListed('works');
-const kinds = [...new Set(works.map((w) => w.data.kind).filter(Boolean))];
+const order = new Map(featuredWorks.map((w, i) => [w.slug, i]));
+const sorted = [...works].sort((a, b) => {
+  const ai = order.has(a.data.slug) ? order.get(a.data.slug)! : 999;
+  const bi = order.has(b.data.slug) ? order.get(b.data.slug)! : 999;
+  if (ai !== bi) return ai - bi;
+  return b.data.date.valueOf() - a.data.date.valueOf();
+});
+const kinds = [...new Set(sorted.map((w) => w.data.kind).filter(Boolean))];
 ---
 
 <Site title="만든 것" at="/works/">
@@ -13,10 +21,10 @@ const kinds = [...new Set(works.map((w) => w.data.kind).filter(Boolean))];
     <header class="hd fu">
       <p class="eye">WORKS</p>
       <h1>만든 것</h1>
-      <p class="lead">말로 시켜서 만들고 올린 것들입니다</p>
+      <p class="lead">직접 기획하고 만든 웹사이트, 컬러링북, 도구, 카드뉴스를 모았습니다</p>
       {kinds.length > 1 && <Chips kinds={kinds} label="종류로 골라 보기" />}
     </header>
-    {works.length > 0 ? <div class="cards fu">{works.map((w) => <CardView card={workCard(w)} />)}</div> : <p class="empty">아직 올린 것이 없습니다.</p>}
+    {sorted.length > 0 ? <div class="cards fu">{sorted.map((w) => <CardView card={workCard(w)} />)}</div> : <p class="empty">아직 올린 것이 없습니다.</p>}
   </div>
 </Site>
 <script>import '../scripts/filter';</script>
