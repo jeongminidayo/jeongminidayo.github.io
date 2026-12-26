@@ -41,10 +41,10 @@ button { cursor: pointer; }
 .strip span { color: #a9bde6; }
 .strip i { font-size: 12.5px; font-weight: 600; margin-left: 6px; padding-left: 14px; border-left: 1px solid rgba(255, 255, 255, .22); }
 
-/* 머리: 로고·검색·연락 / 메뉴 */
+/* 머리: 이름·검색·연락 / 메뉴. 로고는 없다(2026-12-27 정민), 이름 글자만 쓴다 */
 .top { position: relative; z-index: 6; border-bottom: 1px solid var(--line); background: #fff; }
 .r1 { height: 72px; display: flex; align-items: center; gap: 36px; }
-.brand { flex: none; display: flex; align-items: center; gap: 9px; font-size: 20px; font-weight: 600; letter-spacing: -.02em; line-height: 1; }
+.brand { flex: none; display: flex; align-items: center; font-size: 22px; font-weight: 700; letter-spacing: -.02em; line-height: 1; }
 .search { flex: 1; max-width: 440px; height: 44px; padding: 0 16px; border-radius: 10px; background: var(--bg); display: flex; align-items: center; gap: 10px; font-size: 14px; }
 .search svg { width: 18px; height: 18px; flex: none; color: var(--mute); }
 .search button { display: grid; place-items: center; height: 100%; flex: none; }
@@ -259,7 +259,7 @@ button { cursor: pointer; }
 .bk strong { margin-top: 4px; font-size: 14.5px; line-height: 1.42; font-weight: 600; letter-spacing: -.025em; }
 .pad { height: 96px; }
 
-/* 발 — 대표님 판처럼 발과 안쪽 화면은 프리텐다드로 쓴다(이름 글자만 로고라 그대로) */
+/* 발 — 대표님 판처럼 발과 안쪽 화면은 프리텐다드로 쓴다(이름 글자만 그대로) */
 .foot { background: #0a0a0a; color: #fafafa; font-family: var(--pre); line-height: 1.5; letter-spacing: -.01em; }
 .foot .fw { width: min(848px, calc(100% - 48px)); margin: 0 auto; padding: 48px 0; }
 .ftop { display: flex; justify-content: space-between; align-items: center; gap: 24px; }
