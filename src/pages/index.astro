@@ -16,7 +16,7 @@ const count = lectureCount();
 const tutorOrgs = pastTutorOrgs();
 
 const fill = (text: string) =>
-  text.replaceAll('{강의 횟수}', String(count)).replaceAll('{카드뉴스 수}', String(cardnewsAll.length));
+  text.replaceAll('{강의 횟수}', String(count));
 
 // 카드뉴스 묶음 (최신 5편)
 const cardnewsAll = works.filter((w) => w.data.kind === '카드뉴스');
@@ -153,7 +153,7 @@ const roleLine = showCareerMeta ? homeRoleLine : homeRoleLineNoCareer;
     <section class="sec" aria-labelledby="h-works">
       <p class="eye" aria-hidden="true">WORKS</p>
       <div class="sech"><h2 id="h-works">대표 작업</h2><a class="more" href="/works/">모두 보기 ›</a></div>
-      <p class="lead">공개해 운영·판매 중인 웹사이트와 출판물입니다</p>
+      <p class="lead">기획부터 공개까지 맡은 웹사이트와 출판물입니다</p>
       <div class:list={['cards', 'cards-feat', { 'is-2': featuredCards.length === 2 }]}>
         {featuredCards.map((c) => <CardView card={c} featured />)}
       </div>
@@ -161,7 +161,7 @@ const roleLine = showCareerMeta ? homeRoleLine : homeRoleLineNoCareer;
       {cardnewsRow.length > 0 && (
         <div class="subrow" aria-labelledby="h-cardnews">
           <div class="subrow-h">
-            <h3 id="h-cardnews">AI 카드뉴스 <span>{cardnewsAll.length}편</span></h3>
+            <h3 id="h-cardnews">AI 카드뉴스</h3>
             <a class="more" href={`/works/?k=${encodeURIComponent('카드뉴스')}`}>카드뉴스 모두 보기 ›</a>
           </div>
           <div class="cards">
@@ -191,7 +191,7 @@ const roleLine = showCareerMeta ? homeRoleLine : homeRoleLineNoCareer;
 
     <section class="sec posts-sec" aria-labelledby="h-posts">
       <div class="lst">
-        <h2 id="h-posts">최근 AI 글 <span>{aiPosts.length}편</span><a href="/posts/?k=AI">AI 글 모두 보기 <i>›</i></a></h2>
+        <h2 id="h-posts">최근 AI 글<a href="/posts/?k=AI">AI 글 모두 보기 <i>›</i></a></h2>
         {recentAiPosts.map((p) => {
           const d = md(p.data.date.toISOString().slice(0, 10));
           return (

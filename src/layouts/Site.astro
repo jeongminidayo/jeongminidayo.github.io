@@ -29,7 +29,7 @@ const contact = (label: string) => about.contacts.find((c) => c.label === label 
 const mail = contact('이메일');
 const menu = [
   { label: '소개', href: '/about/' },
-  { label: '만든 것', href: '/works/' },
+  { label: '작업', href: '/works/' },
   { label: '글', href: '/posts/' },
   { label: '강의', href: '/lectures/' },
   ...(files.length ? [{ label: '자료실', href: '/files/' }] : []),
@@ -137,7 +137,7 @@ const GLASS = '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>';
                 <a href="/archive/">월별로 보기</a>
               </div>
               <div>
-                <h3>만든 것</h3>
+                <h3>작업</h3>
                 {workKinds.map((k) => <a href={`/works/?k=${encodeURIComponent(k)}`}>{k}</a>)}
               </div>
               <div>

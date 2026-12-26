@@ -82,7 +82,7 @@ export const banners: {
 export const profileMetrics: { value: string; label: string; sub: string; career?: boolean }[] = [
   { value: '130만+', label: '나는 SOLO 누적 조회수', sub: 'SNS 마케팅 (2026)' },
   { value: '{강의 횟수}회', label: '기업·기관 출강', sub: '2026.08~, 튜터 참여 중심', career: true },
-  { value: '웹·출판 2종', label: '공개 운영·판매 중', sub: '산속 해우소 · Axolotl’s Workday' },
+  { value: '아마존 출간', label: '컬러링북 Axolotl’s Workday', sub: '검로드 디지털판 판매 중' },
 ];
 
 /** 하는 일 세 갈래(같은 크기). 갈래마다 하는 일 한 줄 + 근거 하나 + 안쪽 링크. */
@@ -108,7 +108,7 @@ export const workAreas: {
     icon: 'card',
     title: '콘텐츠·SNS 마케팅',
     summary: 'SNS 마케팅 콘텐츠를 제작하고, 실무에 바로 쓰는 AI 카드뉴스를 발행합니다.',
-    proof: '나는 SOLO 누적 조회수 130만+ · AI 카드뉴스 {카드뉴스 수}편',
+    proof: '나는 SOLO 누적 조회수 130만+ · AI 카드뉴스 발행',
     linkLabel: '카드뉴스 보기',
     href: '/works/?k=%EC%B9%B4%EB%93%9C%EB%89%B4%EC%8A%A4',
   },
@@ -116,7 +116,7 @@ export const workAreas: {
     icon: 'web',
     title: '웹·출판 제작',
     summary: '웹사이트와 디지털·종이 출판물을 기획해 제작·운영합니다.',
-    proof: '산속 해우소(운영 중) · Axolotl’s Workday(판매 중)',
+    proof: '산속 해우소 운영 · Axolotl’s Workday 출간',
     linkLabel: '대표 작업 보기',
     href: '/works/',
   },
@@ -146,7 +146,7 @@ export const aboutResults: { label: string; value: string; career?: boolean }[] 
   },
   {
     label: '웹·출판 제작',
-    value: '산속 해우소 운영 중(sansokhaeuso.com) · Axolotl’s Workday 미국 아마존·검로드 판매 중',
+    value: '산속 해우소 운영 중(sansokhaeuso.com) · Axolotl’s Workday 미국 아마존 출간, 검로드 판매 중',
   },
 ];
 

@@ -22,7 +22,7 @@ const lectures = (await getLecturesLinked()).rows.map((l) => ({
         <button type="submit" class="sbtn">검색</button>
       </form>
     </header>
-    <p class="empty none" id="state" role="status">글, 만든 것, 강의에서 찾습니다.</p>
+    <p class="empty none" id="state" role="status">글, 작업, 강의에서 찾습니다.</p>
     <ul class="clist" id="res"></ul>
   </div>
 </Site>
@@ -44,7 +44,7 @@ const lectures = (await getLecturesLinked()).rows.map((l) => ({
       var text = q.value.trim(), mine = ++turn;
       history.replaceState(null, '', text ? '?q=' + encodeURIComponent(text) : location.pathname);
       // 찾은 것이 없을 땐(.none) 문구를 가운데에 넓게 띄운다
-      if (!text) { res.replaceChildren(); state.textContent = '글, 만든 것, 강의에서 찾습니다.'; state.classList.add('none'); return; }
+      if (!text) { res.replaceChildren(); state.textContent = '글, 작업, 강의에서 찾습니다.'; state.classList.add('none'); return; }
       var words = text.split(/\s+/).map(flat);
       var hits = items.filter(function (o) { var all = flat(o.t + o.s); return words.every(function (w) { return all.includes(w); }); });
       var posts = [];
