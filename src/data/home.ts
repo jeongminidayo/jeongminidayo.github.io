@@ -32,7 +32,7 @@ export const quick = [
 ];
 
 /** 큰 배너. 그림은 public/home/<id>-pc.jpg(2448×904)와 <id>-ph.jpg(1074×760), 글자는 진짜 글자다.
- * 배너 1은 하는 일 전체, 배너 2~4는 하는 일 세 갈래(AI 실무 교육 · 콘텐츠·SNS 마케팅 · 웹·출판 제작)에 하나씩 맞춘다. */
+ * 하는 일 세 갈래에 하나씩 맞춘다. 얼굴 사진은 사이트 어디에도 쓰지 않는다(2026-12-27 정민). */
 export const banners: {
   id: string;
   href: string;
@@ -42,24 +42,6 @@ export const banners: {
   tint: string;
   shadow: string;
 }[] = [
-  {
-    id: 'b1',
-    href: '/about/',
-    small: '출강 {강의 횟수}회 · 누적 조회수 130만+',
-    smallNoCareer: '누적 조회수 130만+ · 웹·출판',
-    big: 'AI 실무 교육부터\n콘텐츠·웹·출판까지',
-    tint: '#dcebff',
-    shadow: '0 1px 10px rgba(6, 40, 140, .38)',
-  },
-  {
-    id: 'b4',
-    href: '/lectures/',
-    small: 'AI 실무 교육 · 출강 {강의 횟수}회',
-    smallNoCareer: 'AI 실무 교육',
-    big: '문서·PPT 제작과\n업무 자동화 실습',
-    tint: '#e8e6ff',
-    shadow: '0 1px 10px rgba(30, 24, 120, .4)',
-  },
   {
     id: 'b-sns',
     href: '/works/?k=%EC%B9%B4%EB%93%9C%EB%89%B4%EC%8A%A4',
@@ -75,6 +57,15 @@ export const banners: {
     big: '산속 해우소 운영,\n컬러링북 출간·판매',
     tint: '#ffdca6',
     shadow: '0 2px 14px rgba(4, 10, 28, .6)',
+  },
+  {
+    id: 'b4',
+    href: '/lectures/',
+    small: 'AI 실무 교육 · 출강 {강의 횟수}회',
+    smallNoCareer: 'AI 실무 교육',
+    big: '문서·PPT 제작과\n업무 자동화 실습',
+    tint: '#e8e6ff',
+    shadow: '0 1px 10px rgba(30, 24, 120, .4)',
   },
 ];
 

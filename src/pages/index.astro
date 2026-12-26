@@ -22,7 +22,7 @@ const fill = (text: string) =>
 const cardnewsAll = works.filter((w) => w.data.kind === '카드뉴스');
 const cardnewsRow = cardnewsAll.slice(0, 5).map(workCard);
 
-// 큰 배너 4장(배너 1: 하는 일 전체, 배너 2~4: 세 갈래 하나씩)
+// 큰 배너 3장(하는 일 세 갈래에 하나씩)
 const resolvedBanners = banners.map((b) => ({
   ...b,
   smallText: fill(!showCareerMeta && b.smallNoCareer ? b.smallNoCareer : b.small),
@@ -52,10 +52,8 @@ const visibleMetrics = (showCareerMeta ? profileMetrics : profileMetrics.filter(
 }));
 
 // 하는 일 세 갈래(같은 크기)
-const pillars = workAreas.map((area) => ({
-  ...area,
-  proofText: fill(!showCareerMeta && area.proofNoCareer ? area.proofNoCareer : area.proof),
-}));
+// 숫자는 바로 위 실적 칸에만 둔다. 같은 숫자를 되풀이하지 않는다(근거 줄은 소개 화면에서만 쓴다).
+const pillars = workAreas;
 
 // 대표 작업: 끝나서 공개된 것만
 const featuredCards = featuredWorks.map((w) => ({
@@ -111,7 +109,6 @@ const roleLine = showCareerMeta ? homeRoleLine : homeRoleLineNoCareer;
 
     <section class="pro pro-stats" aria-label="소개와 실적">
       <a class="who" href="/about/">
-        <span class="av">{about.photo && <img src={about.photo} alt="" width="56" height="56" />}</span>
         <span>
           <strong class="nm">{about.name}</strong>
           <span class="rl" set:html={bindPunct(roleLine)} />
@@ -142,7 +139,6 @@ const roleLine = showCareerMeta ? homeRoleLine : homeRoleLineNoCareer;
             </div>
             <p class="pil-desc" set:html={bindPunct(p.summary)} />
             <div class="pil-ft">
-              <p class="pil-proof" set:html={bindPunct(p.proofText)} />
               <span class="pil-go">{p.linkLabel}<i aria-hidden="true">›</i></span>
             </div>
           </a>
