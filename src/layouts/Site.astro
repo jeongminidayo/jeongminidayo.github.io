@@ -2,7 +2,7 @@
 // 모든 화면의 틀. 대표님 홈페이지(paperlogy.co.kr)를 따른다(2026-12-24 정민): 첫 화면은 알림 띠와 두 줄 머리, 안쪽 화면은 붙어 다니는 한 줄 머리, 발은 같다.
 import '../styles/site.css';
 import { getPosts, getListed, getAbout, postKind, siteDescription, isOut } from '../lib/data';
-import { strip, quick, CLIP, showCareerMeta } from '../data/home';
+import { strip, quick, CLIP, showCareerMeta, homeRoleLine, homeRoleLineNoCareer } from '../data/home';
 import { bindPunct } from '../lib/typo';
 
 interface Props {
@@ -43,8 +43,8 @@ const foot = [
   { label: '관리', href: '/admin/' },
 ];
 
-// 첫 화면 탭 제목은 「이름 | 한 줄 소개」(소속·직함 스위치가 켜져 있을 때만)
-const tagline = showCareerMeta ? about.tagline : '';
+// 첫 화면 탭 제목과 바닥글 부제: 한 분야만 두드러지지 않게 하는 일 세 갈래로 표기한다.
+const tagline = showCareerMeta ? homeRoleLine : homeRoleLineNoCareer;
 const pageTitle = title ? `${title} | ${about.name}` : tagline ? `${about.name} | ${tagline}` : about.name;
 const pageDesc = description || siteDescription(about);
 const canonical = new URL(Astro.url.pathname, Astro.site);

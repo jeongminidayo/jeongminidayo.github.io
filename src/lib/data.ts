@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { getCollection } from 'astro:content';
-import { showCareerMeta } from '../data/home';
+import { showCareerMeta, showSeolMarket, introLine, introLineNoCareer, tutorOrgPriority } from '../data/home';
 import { featuredBySlug } from '../data/works';
 
 const read = (name: string) => JSON.parse(fs.readFileSync(path.join(process.cwd(), 'content', name), 'utf8'));
@@ -52,18 +52,37 @@ export function rowHtml(v: string) {
 const plainRow = (v: string) => v.replace(/\[([^\]]+)\]\([^\s)]+\)/g, '$1');
 
 // 지난 강의 수: 오늘까지 한 것만, 같은 기관에 이어진 날은 한 건으로 센다.
-export function lectureCount() {
+export function lectureBreakdown() {
   const today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10); // 한국 시간 기준
   const raw = readLectures();
   const rows = raw.filter((r) => r.date <= today).sort((a, b) => (a.date < b.date ? -1 : 1));
-  let n = 0;
+  let total = 0;
+  let tutor = 0;
+  let main = 0;
   let prev: LectureRow | null = null;
   for (const r of rows) {
     const next = prev && prev.org === r.org && (Date.parse(r.date) - Date.parse(prev.date)) / 86400000 === 1;
-    if (!next) n += 1;
+    if (!next) {
+      total += 1;
+      if (r.role === '메인강사') main += 1;
+      else tutor += 1;
+    }
     prev = r;
   }
-  return n;
+  return { total, tutor, main };
+}
+
+export function lectureCount() {
+  return lectureBreakdown().total;
+}
+
+// 지난 강의 중 튜터로 참여한 기관 이름만 추린다(예정 강의·메인강사 제외).
+export function pastTutorOrgs() {
+  const today = todayKST();
+  const pastTutor = readLectures().filter((r) => r.date <= today && r.role === '튜터');
+  const orgSet = new Set(pastTutor.map((r) => r.org));
+  const picked = tutorOrgPriority.filter((org) => orgSet.has(org));
+  return { names: picked, hasMore: orgSet.size > picked.length };
 }
 
 // 프로필 표: 이름이 같은 줄이 이어지면 한 칸으로 묶는다(사업 참여 셋을 선 없이 한 칸에 — 정민 2026-10-19).
@@ -77,13 +96,11 @@ export function aboutGroups(rows: About['rows']) {
   return groups;
 }
 
-// 검색 결과·공유 미리보기·RSS에 쓰는 한 줄 설명. 프로필 글이 있으면 그 글, 없으면 이름 아래 한 줄과 표 줄로 만든다.
+// 검색 결과·공유 미리보기·RSS에 쓰는 한 줄 설명.
 export function siteDescription(about: About) {
   const text = about.body.replace(/\s+/g, ' ').trim();
   if (text) return text;
-  const rows = showCareerMeta ? about.rows : about.rows.filter((r) => r.label !== '소속' && r.label !== 'AI 강의');
-  const tag = showCareerMeta ? about.tagline : '';
-  return [tag, ...aboutGroups(rows).map((g) => `${g.label} ${g.values.map(plainRow).join(', ')}`)].filter(Boolean).join(' · ');
+  return showCareerMeta ? introLine : introLineNoCareer;
 }
 
 type LectureRow = { date: string; org: string; topic: string; role: string; place?: string };
@@ -164,7 +181,10 @@ export const lecturesByYear = (rows: Lecture[]) => {
 export async function getListed(name: 'files' | 'works') {
   // 비어 있는 묶음을 부르면 경고가 뜨므로 파일이 있을 때만 읽는다.
   if (!hasNotes(name)) return [];
-  const items = await getCollection(name);
+  let items = await getCollection(name);
+  if (name === 'works' && !showSeolMarket) {
+    items = items.filter((w) => w.data.slug !== '설장터-복작복작');
+  }
   return items.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }
 
@@ -201,7 +221,7 @@ export function postSummary(p: PostEntry) {
 export const tagsOf = (w: WorkEntry) => w.data.tags.split(',').map((t) => t.trim()).filter(Boolean);
 export const isOut = (url: string) => /^https?:\/\//.test(url);
 
-export type Card = { kind: string; title: string; desc: string; image: string; href: string; via: string; tags: string[]; date: string; wip?: boolean };
+export type Card = { kind: string; title: string; desc: string; image: string; href: string; via: string; tags: string[]; date: string; badge?: string };
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 export const workCard = (w: WorkEntry): Card => {
   const detail = featuredBySlug.get(w.data.slug);
@@ -215,7 +235,7 @@ export const workCard = (w: WorkEntry): Card => {
       via: detail.cardVia,
       tags: detail.cardTags,
       date: detail.date,
-      wip: detail.wip,
+      badge: detail.status === '개장 준비' ? detail.status : undefined,
     };
   }
   return {

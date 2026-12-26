@@ -1,70 +1,120 @@
 ---
 import Site from '../layouts/Site.astro';
-import { getAbout, lectureCount } from '../lib/data';
-import { aboutTimeline, showCareerMeta } from '../data/home';
+import { getAbout, getListed, lectureBreakdown } from '../lib/data';
+import {
+  introLine,
+  introLineNoCareer,
+  workAreas,
+  aboutResults,
+  aboutCareer,
+  aboutPrograms,
+  showCareerMeta,
+} from '../data/home';
 import { featuredWorks } from '../data/works';
 import { bindPunct, bindPunctLinks } from '../lib/typo';
 
 const about = getAbout();
-const count = String(lectureCount());
-const paragraphs = about.body.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+const works = await getListed('works');
+const cardnewsCount = works.filter((w) => w.data.kind === '카드뉴스').length;
+const lec = lectureBreakdown();
 const links = about.contacts.filter((c) => c.href && !c.href.startsWith('mailto:') && !c.href.startsWith('tel:'));
 
-const timeline = aboutTimeline
-  .map((group) => ({
-    year: group.year,
-    items: group.items
-      .filter((it) => showCareerMeta || !it.career)
-      .map((it) => ({ ...it, value: it.value.replaceAll('{강의 횟수}', count) })),
-  }))
-  .filter((g) => g.items.length > 0);
+const fill = (text: string) =>
+  text
+    .replaceAll('{강의 횟수}', String(lec.total))
+    .replaceAll('{튜터 횟수}', String(lec.tutor))
+    .replaceAll('{메인 횟수}', String(lec.main))
+    .replaceAll('{카드뉴스 수}', String(cardnewsCount));
+
+const leadSentence = showCareerMeta ? introLine : introLineNoCareer;
+const areas = workAreas.map((a) => ({
+  ...a,
+  proofText: fill(!showCareerMeta && a.proofNoCareer ? a.proofNoCareer : a.proof),
+}));
+const results = aboutResults
+  .filter((r) => showCareerMeta || !r.career)
+  .map((r) => ({ ...r, value: fill(r.value) }));
+const career = aboutCareer
+  .filter((c) => showCareerMeta || !c.career)
+  .map((c) => ({ ...c, value: fill(c.value) }));
 ---
 
 <Site title="소개" at="/about/">
   <div class="page">
-    <div class="abt fu">
+    <header class="abt fu">
       {about.photo && <img src={about.photo} alt={`${about.name} 사진`} width="132" height="132" />}
       <div>
         <p class="eye">ABOUT</p>
         <h1>{about.name}</h1>
-        {showCareerMeta && about.tagline && <p class="lead">{about.tagline}</p>}
+        <p class="abt-intro" set:html={bindPunct(leadSentence)} />
       </div>
-    </div>
+    </header>
 
-    {paragraphs.length > 0 ? (
-      <div class="prose fu">{paragraphs.map((p) => <p set:html={bindPunct(p)} />)}</div>
-    ) : (
-      <div class="slot-note abt-slot fu" role="note">
-        <span class="slot-tag">정민 문장 자리</span>
-        <p>한 문장 소개가 들어갈 자리입니다. 직접 정해 주신 문장만 넣습니다.</p>
+    <section class="abt-sec fu" aria-labelledby="abt-areas-h">
+      <p class="eye">WHAT I DO</p>
+      <h2 id="abt-areas-h">하는 일</h2>
+      <div class="abt-areas">
+        {areas.map((a) => (
+          <a class="abt-area" href={a.href}>
+            <h3 set:html={bindPunct(a.title)} />
+            <p class="abt-area-d" set:html={bindPunct(a.summary)} />
+            <div class="abt-area-ft">
+              <p class="abt-area-p" set:html={bindPunct(a.proofText)} />
+              <span class="abt-area-go">{a.linkLabel} ›</span>
+            </div>
+          </a>
+        ))}
       </div>
-    )}
+    </section>
 
-    <div class="tl-wrap">
-      {timeline.map((g) => (
-        <section class="fu">
-          <h2 class="tl-y">{g.year}</h2>
-          <ul class="tl-list">
-            {g.items.map((it) => (
-              <li>
-                <span class="tl-k">{it.label}</span>
-                <span class="tl-v" set:html={bindPunctLinks(it.value)} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-    </div>
+    <section class="abt-sec fu" aria-labelledby="abt-res-h">
+      <p class="eye">RESULTS</p>
+      <h2 id="abt-res-h">실적</h2>
+      <ul class="tl-list abt-rows">
+        {results.map((r) => (
+          <li>
+            <span class="tl-k" set:html={bindPunct(r.label)} />
+            <span class="tl-v" set:html={bindPunctLinks(r.value)} />
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="abt-sec fu" aria-labelledby="abt-career-h">
+      <p class="eye">CAREER</p>
+      <h2 id="abt-career-h">경력</h2>
+      <ul class="tl-list abt-rows">
+        {career.map((c) => (
+          <li>
+            <span class="tl-k">{c.period}</span>
+            <span class="tl-v" set:html={bindPunctLinks(c.value)} />
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="abt-sec fu" aria-labelledby="abt-prog-h">
+      <p class="eye">PROGRAMS</p>
+      <h2 id="abt-prog-h">사업 선정</h2>
+      <ul class="tl-list abt-rows">
+        {aboutPrograms.map((p) => (
+          <li>
+            <span class="tl-k">{p.period}</span>
+            <span class="tl-v" set:html={bindPunct(p.value)} />
+          </li>
+        ))}
+      </ul>
+    </section>
 
     <section class="about-works fu" aria-labelledby="abt-works-h">
       <div class="sech">
         <div>
           <p class="eye">WORKS</p>
-          <h2 id="abt-works-h">직접 만든 것</h2>
+          <h2 id="abt-works-h">대표 작업</h2>
         </div>
         <a class="more" href="/works/">모두 보기 ›</a>
       </div>
-      <div class="aw-grid">
+      <div class:list={['aw-grid', { 'is-2': featuredWorks.length === 2 }]}>
         {featuredWorks.map((w) => (
           <a class="aw-card" href={`/works/${w.slug}/`}>
             <div class="aw-th">
@@ -73,7 +123,7 @@ const timeline = aboutTimeline
             <div class="aw-bd">
               <div class="aw-top">
                 <span class="aw-k">{w.kind}</span>
-                {w.wip && <span class="aw-wip">만드는 중</span>}
+                <span class="aw-st">{w.status}</span>
               </div>
               <h3 set:html={bindPunct(w.title)} />
               <p set:html={bindPunct(w.cardDesc)} />

@@ -1,10 +1,10 @@
 ---
-// 첫 화면. 순서: 큰 배너 → 아이콘 여덟 → 소개 카드 → 대표 만든 것 셋 + 카드뉴스 한 줄 → 최근 글 + 강의 한 줄 → 연락 띠 → 책 줄
+// 첫 화면. 순서: 큰 배너 → 일 관련 아이콘 → 소개·실적 카드 → 하는 일 세 갈래 → 대표 작업 → 튜터 참여 기관 한 줄 → 최근 AI 글 → 문의 띠
 import Site from '../layouts/Site.astro';
 import Glass from '../components/Glass.astro';
 import CardView from '../components/Card.astro';
-import { getAbout, getPosts, getListed, getLecturesLinked, lectureCount, postKind, workCard, isOut } from '../lib/data';
-import { banners, path, honors, book, showCareerMeta } from '../data/home';
+import { getAbout, getPosts, getListed, getLecturesLinked, lectureCount, pastTutorOrgs, postKind, workCard, isOut } from '../lib/data';
+import { banners, profileMetrics, workAreas, showCareerMeta, homeRoleLine, homeRoleLineNoCareer } from '../data/home';
 import { featuredWorks } from '../data/works';
 import { bindPunct } from '../lib/typo';
 
@@ -13,34 +13,51 @@ const posts = await getPosts();
 const works = await getListed('works');
 const lectures = await getLecturesLinked();
 const count = lectureCount();
+const tutorOrgs = pastTutorOrgs();
 
-// 배너가 끝없이 돌게 앞뒤에 두 장씩 더 붙인다.
-const slides = [...banners.slice(-2), ...banners, ...banners.slice(0, 2)];
+const fill = (text: string) =>
+  text.replaceAll('{강의 횟수}', String(count)).replaceAll('{카드뉴스 수}', String(cardnewsAll.length));
 
-// 소속·직함·출강 횟수 스위치를 한곳(home.ts)에서 제어한다.
-const visiblePath = showCareerMeta ? path : path.filter((p) => !p.career);
-const visibleHonors = showCareerMeta ? honors : honors.filter((h) => !h.career);
+// 카드뉴스 묶음 (최신 5편)
+const cardnewsAll = works.filter((w) => w.data.kind === '카드뉴스');
+const cardnewsRow = cardnewsAll.slice(0, 5).map(workCard);
 
-// 아이콘 여덟: 만든 것 안쪽 화면이 있는 갈래(컬러링북 등)는 안쪽 화면으로 바로 연결한다.
+// 큰 배너 4장(배너 1: 하는 일 전체, 배너 2~4: 세 갈래 하나씩)
+const resolvedBanners = banners.map((b) => ({
+  ...b,
+  smallText: fill(!showCareerMeta && b.smallNoCareer ? b.smallNoCareer : b.small),
+}));
+const slides = [...resolvedBanners.slice(-2), ...resolvedBanners, ...resolvedBanners.slice(0, 2)];
+
+// 첫 화면 아이콘은 일과 이어지는 5개만 남긴다(영화·맛집은 글 화면에서만 노출).
 const workHref = (k: string) => {
   const list = works.filter((w) => w.data.kind === k);
   if (list.length === 1) return workCard(list[0]).href;
   return `/works/?k=${encodeURIComponent(k)}`;
 };
 const hasWork = (k: string) => works.some((w) => w.data.kind === k);
-const hasPost = (k: string) => posts.some((p) => postKind(p) === k);
+const aiPosts = posts.filter((p) => postKind(p) === 'AI');
 const cats = [
+  { icon: 'talk', label: '강의', href: '/lectures/', on: lectures.rows.length > 0 },
+  { icon: 'card', label: '카드뉴스', href: workHref('카드뉴스'), on: hasWork('카드뉴스') },
   { icon: 'web', label: '웹사이트', href: workHref('웹사이트'), on: hasWork('웹사이트') },
   { icon: 'book', label: '컬러링북', href: workHref('컬러링북'), on: hasWork('컬러링북') },
-  { icon: 'card', label: '카드뉴스', href: workHref('카드뉴스'), on: hasWork('카드뉴스') },
-  { icon: 'video', label: '영상', href: workHref('영상'), on: hasWork('영상') },
-  { icon: 'ai', label: 'AI 글', href: '/posts/?k=AI', on: hasPost('AI') },
-  { icon: 'film', label: '영화', href: `/posts/?k=${encodeURIComponent('영화')}`, on: hasPost('영화') },
-  { icon: 'food', label: '맛집', href: `/posts/?k=${encodeURIComponent('맛집')}`, on: hasPost('맛집') },
-  { icon: 'talk', label: '강의', href: '/lectures/', on: lectures.rows.length > 0 },
+  { icon: 'ai', label: 'AI 글', href: '/posts/?k=AI', on: aiPosts.length > 0 },
 ].filter((c) => c.on);
 
-// 대표로 세울 만든 것 셋(산속 해우소, 온라인 설 장터 「복작복작」, 아홀로틀 컬러링북)
+// 소개 카드 실적 숫자(창업 프로그램은 첫 화면에서 빼고 소개 화면 아래쪽에만 둔다)
+const visibleMetrics = (showCareerMeta ? profileMetrics : profileMetrics.filter((m) => !m.career)).map((m) => ({
+  ...m,
+  value: fill(m.value),
+}));
+
+// 하는 일 세 갈래(같은 크기)
+const pillars = workAreas.map((area) => ({
+  ...area,
+  proofText: fill(!showCareerMeta && area.proofNoCareer ? area.proofNoCareer : area.proof),
+}));
+
+// 대표 작업: 끝나서 공개된 것만
 const featuredCards = featuredWorks.map((w) => ({
   kind: w.kind,
   title: w.title,
@@ -50,18 +67,11 @@ const featuredCards = featuredWorks.map((w) => ({
   via: w.cardVia,
   tags: w.cardTags,
   date: w.date,
-  wip: w.wip,
 }));
 
-// 카드뉴스는 그 아래 한 줄(최신 5편)로 묶는다.
-const cardnewsAll = works.filter((w) => w.data.kind === '카드뉴스');
-const cardnewsRow = cardnewsAll.slice(0, 5).map(workCard);
-
-const recentPosts = posts.slice(0, 5);
+const recentAiPosts = aiPosts.slice(0, 5);
 const md = (d: string) => ({ m: `${Number(d.slice(5, 7))}월`, d: String(Number(d.slice(8, 10))) });
-const lecLine = showCareerMeta
-  ? `기업·기관 출강 ${count}회 기록과 수업 후기를 모아 두었습니다`
-  : '지난 강의 기록과 수업 후기를 모아 두었습니다';
+const roleLine = showCareerMeta ? homeRoleLine : homeRoleLineNoCareer;
 ---
 
 <Site home>
@@ -70,7 +80,7 @@ const lecLine = showCareerMeta
     <div class="trk">
       {
         slides.map((b, i) => {
-          const real = i >= 2 && i < 2 + banners.length;
+          const real = i >= 2 && i < 2 + resolvedBanners.length;
           return (
             <a class="sl" href={b.href} target={isOut(b.href) ? '_blank' : undefined} rel={isOut(b.href) ? 'noopener' : undefined}
               style={`--tint:${b.tint};--sh:${b.shadow};--dim:${i === 2 ? 0 : 0.45}`} tabindex={i === 2 ? undefined : -1} aria-hidden={i === 2 ? undefined : 'true'} data-real={real ? i - 2 : undefined} draggable="false">
@@ -78,13 +88,13 @@ const lecLine = showCareerMeta
                 <source media="(max-width: 640px)" srcset={`/home/${b.id}-ph.jpg`} width="1074" height="760" />
                 <img src={`/home/${b.id}-pc.jpg`} alt="" width="2448" height="904" loading={i === 2 ? 'eager' : 'lazy'} fetchpriority={i === 2 ? 'high' : undefined} decoding="async" draggable="false" />
               </picture>
-              <span class="cap"><span>{b.small}</span><strong>{b.big}</strong></span>
+              <span class="cap"><span>{b.smallText}</span><strong>{b.big}</strong></span>
             </a>
           );
         })
       }
     </div>
-    <button type="button" class="ctl cnt" data-toggle aria-label="배너 넘김 멈추기"><b>01</b>/<span>{String(banners.length).padStart(2, '0')}</span></button>
+    <button type="button" class="ctl cnt" data-toggle aria-label="배너 넘김 멈추기"><b>01</b>/<span>{String(resolvedBanners.length).padStart(2, '0')}</span></button>
     <div class="ctl arr">
       <button type="button" data-go="-1" aria-label="이전 배너"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5L5.5 8l4.5 4.5" /></svg></button>
       <button type="button" data-toggle aria-label="배너 넘김 멈추기"><svg class="stop" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4v8M10 4v8" /></svg><svg class="play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3l7 5-7 5z" /></svg></button>
@@ -93,30 +103,58 @@ const lecLine = showCareerMeta
   </section>
 
   <div class="in">
-    <nav class="cats" style={`--n:${cats.length}`} aria-label="갈래로 보기">
+    <nav class="cats cats-slim" style={`--n:${cats.length}`} aria-label="주요 메뉴 바로가기">
       {cats.map((c) => (
         <a class="cat" href={c.href} target={isOut(c.href) ? '_blank' : undefined} rel={isOut(c.href) ? 'noopener' : undefined}><Glass name={c.icon} />{c.label}</a>
       ))}
     </nav>
 
-    <section class="pro" aria-label="소개">
+    <section class="pro pro-stats" aria-label="소개와 실적">
       <a class="who" href="/about/">
         <span class="av">{about.photo && <img src={about.photo} alt="" width="56" height="56" />}</span>
-        <span><strong class="nm">{about.name}</strong>{showCareerMeta && about.tagline && <span class="rl">{about.tagline}</span>}</span>
+        <span>
+          <strong class="nm">{about.name}</strong>
+          <span class="rl" set:html={bindPunct(roleLine)} />
+        </span>
       </a>
-      <ol class="path">
-        {visiblePath.map((p, i) => <li class:list={{ now: i === visiblePath.length - 1 }}><i aria-hidden="true"></i><span>{p.label}<small>{p.year}</small></span></li>)}
-      </ol>
-      <ul class="hon">
-        {visibleHonors.map((h) => <li><b>{h.b.replace('{강의 횟수}', String(count))}</b><small>{h.s}</small></li>)}
+      <ul class="pro-metrics" style={`--m:${visibleMetrics.length}`}>
+        {visibleMetrics.map((m) => (
+          <li>
+            <strong>{m.value}</strong>
+            <span class="pm-l" set:html={bindPunct(m.label)} />
+            <small set:html={bindPunct(m.sub)} />
+          </li>
+        ))}
       </ul>
+      <a class="pro-go" href="/about/">소개 보기 ›</a>
+    </section>
+
+    <section class="sec" aria-labelledby="h-areas">
+      <p class="eye" aria-hidden="true">WHAT I DO</p>
+      <div class="sech"><h2 id="h-areas">하는 일</h2><a class="more" href="/about/">소개 모두 보기 ›</a></div>
+      <p class="lead">AI 실무 교육, 콘텐츠·SNS 마케팅, 웹·출판 제작 세 분야에서 일합니다</p>
+      <div class="pillars">
+        {pillars.map((p) => (
+          <a class="pil" href={p.href}>
+            <div class="pil-hd">
+              <Glass name={p.icon} small />
+              <h3 set:html={bindPunct(p.title)} />
+            </div>
+            <p class="pil-desc" set:html={bindPunct(p.summary)} />
+            <div class="pil-ft">
+              <p class="pil-proof" set:html={bindPunct(p.proofText)} />
+              <span class="pil-go">{p.linkLabel}<i aria-hidden="true">›</i></span>
+            </div>
+          </a>
+        ))}
+      </div>
     </section>
 
     <section class="sec" aria-labelledby="h-works">
       <p class="eye" aria-hidden="true">WORKS</p>
-      <div class="sech"><h2 id="h-works">직접 만든 것</h2><a class="more" href="/works/">모두 보기 ›</a></div>
-      <p class="lead">웹사이트부터 컬러링북까지, 누르면 만드는 이야기와 실제 화면을 볼 수 있습니다</p>
-      <div class="cards cards-feat">
+      <div class="sech"><h2 id="h-works">대표 작업</h2><a class="more" href="/works/">모두 보기 ›</a></div>
+      <p class="lead">공개해 운영·판매 중인 웹사이트와 출판물입니다</p>
+      <div class:list={['cards', 'cards-feat', { 'is-2': featuredCards.length === 2 }]}>
         {featuredCards.map((c) => <CardView card={c} featured />)}
       </div>
 
@@ -133,10 +171,28 @@ const lecLine = showCareerMeta
       )}
     </section>
 
+    {showCareerMeta && tutorOrgs.names.length > 0 && (
+      <section class="tutor-sec" aria-label="튜터로 참여한 기관">
+        <a class="tutor-bar" href="/lectures/">
+          <span class="tutor-k">튜터로 참여한 기관</span>
+          <span class="tutor-list">
+            {tutorOrgs.names.map((name, idx) => (
+              <>
+                <span class="nb">
+                  {name}{idx < tutorOrgs.names.length - 1 ? '\u00A0·' : tutorOrgs.hasMore ? '\u00A0외' : ''}
+                </span>{idx < tutorOrgs.names.length - 1 ? ' ' : ''}
+              </>
+            ))}
+          </span>
+          <span class="tutor-go">강의 목록 ›</span>
+        </a>
+      </section>
+    )}
+
     <section class="sec posts-sec" aria-labelledby="h-posts">
       <div class="lst">
-        <h2 id="h-posts">최근 글 <span>{posts.length}편</span><a href="/posts/">모두 보기 <i>›</i></a></h2>
-        {recentPosts.map((p) => {
+        <h2 id="h-posts">최근 AI 글 <span>{aiPosts.length}편</span><a href="/posts/?k=AI">AI 글 모두 보기 <i>›</i></a></h2>
+        {recentAiPosts.map((p) => {
           const d = md(p.data.date.toISOString().slice(0, 10));
           return (
             <a class="row" href={`/posts/${p.data.slug}/`}>
@@ -146,14 +202,6 @@ const lecLine = showCareerMeta
           );
         })}
       </div>
-
-      {lectures.rows.length > 0 && (
-        <a class="lec-bar" href="/lectures/">
-          <span class="lec-bar-k">강의</span>
-          <span class="lec-bar-t" set:html={bindPunct(lecLine)} />
-          <span class="lec-bar-go">강의 목록 보기 ›</span>
-        </a>
-      )}
     </section>
 
     <section class="ask" aria-label="문의">
@@ -162,20 +210,6 @@ const lecLine = showCareerMeta
         <p class="at">원하는 내용과 일정을 메일로 남겨 주시면 확인 후 답장합니다</p>
       </div>
       <a class="abtn" href="/contact/">문의 남기기<i aria-hidden="true">›</i></a>
-    </section>
-
-    <section class="sec" aria-labelledby="h-book">
-      <p class="eye" aria-hidden="true">BOOK</p>
-      <div class="sech"><h2 id="h-book">{book.title}</h2><a class="more" href={book.href}>자세히 보기 ›</a></div>
-      <p class="lead">{book.lead}</p>
-      <div class="books">
-        {book.pages.map((b) => (
-          <a class="bk" href={book.href}>
-            <span class="cv"><img src={b.img} alt="" width="510" height="680" loading="lazy" decoding="async" /></span>
-            <span class="k">{b.k}</span><strong>{b.t}</strong>
-          </a>
-        ))}
-      </div>
     </section>
     <div class="pad"></div>
   </div>

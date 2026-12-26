@@ -24,7 +24,7 @@ const others = featuredWorks.filter((w) => w.slug !== work.slug);
     <header class="wk-hd fu">
       <div class="wk-meta">
         <span class="eye">{work.kind}</span>
-        <span class:list={['wk-badge', { wip: work.wip }]}>{work.status}</span>
+        <span class="wk-badge">{work.status}</span>
       </div>
       <h1 set:html={bindPunct(work.title)} />
     </header>
@@ -35,23 +35,29 @@ const others = featuredWorks.filter((w) => w.slug !== work.slug);
 
     <p class="wk-one fu" set:html={bindPunct(work.oneLine)} />
 
-    <section class="wk-sec fu" aria-labelledby="wk-why">
-      <h2 id="wk-why">왜 만들었나</h2>
+    <section class="wk-sec fu" aria-labelledby="wk-overview">
+      <h2 id="wk-overview">개요</h2>
       <div class="wk-prose">
-        {work.why.paragraphs.map((p) => <p set:html={bindPunct(p)} />)}
+        {work.overview.map((p) => <p set:html={bindPunct(p)} />)}
       </div>
-      {work.why.placeholder && (
-        <div class="slot-note" role="note">
-          <span class="slot-tag">정민 문장 자리</span>
-          <p set:html={bindPunct(work.why.placeholder.replace(/^정민 문장 자리\s*—\s*/, ''))} />
-        </div>
-      )}
     </section>
 
-    <section class="wk-sec fu" aria-labelledby="wk-how">
-      <h2 id="wk-how">{work.howHeading}</h2>
+    <section class="wk-sec fu" aria-labelledby="wk-role">
+      <h2 id="wk-role">맡은 일</h2>
+      <ul class="wk-role-list">
+        {work.role.map((r) => (
+          <li>
+            <h3 set:html={bindPunct(r.title)} />
+            <p set:html={bindPunct(r.text)} />
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="wk-sec fu" aria-labelledby="wk-built">
+      <h2 id="wk-built">구현한 것</h2>
       <ul class="wk-grid">
-        {work.features.map((f) => (
+        {work.built.map((f) => (
           <li>
             <h3 set:html={bindPunct(f.title)} />
             <p set:html={bindPunct(f.text)} />
@@ -60,13 +66,20 @@ const others = featuredWorks.filter((w) => w.slug !== work.slug);
       </ul>
     </section>
 
+    <section class="wk-sec fu" aria-labelledby="wk-result">
+      <h2 id="wk-result">결과</h2>
+      <div class="wk-prose">
+        {work.result.map((p) => <p set:html={bindPunct(p)} />)}
+      </div>
+    </section>
+
     <section class="wk-sec fu" aria-labelledby="wk-scenes">
       <h2 id="wk-scenes">실제 장면</h2>
       <div class:list={['wk-scenes', `is-${work.sceneLayout}`]}>
         {work.scenes.map((sc) => (
           <figure class="wk-fig">
             <div class="wk-frame">
-              <img src={sc.src} alt={sc.alt} decoding="async" />
+              <img src={sc.src} alt={sc.alt} />
             </div>
             <figcaption set:html={bindPunct(sc.caption)} />
           </figure>
@@ -98,18 +111,20 @@ const others = featuredWorks.filter((w) => w.slug !== work.slug);
       {work.cta.note && <p class="wk-cta-note" set:html={bindPunct(work.cta.note)} />}
     </section>
 
-    <nav class="wk-more fu" aria-label="다른 만든 것">
-      <h2>다른 만든 것</h2>
-      <div class="wk-more-list">
-        {others.map((o) => (
-          <a class="wk-more-item" href={`/works/${o.slug}/`}>
-            <span class="wk-more-k">{o.kind}{o.wip ? ' · 만드는 중' : ''}</span>
-            <strong set:html={bindPunct(o.title)} />
-            <span class="wk-more-d" set:html={bindPunct(o.cardDesc)} />
-          </a>
-        ))}
-      </div>
-      <p class="back"><a href="/works/">← 만든 것 모두 보기</a></p>
-    </nav>
+    {others.length > 0 && (
+      <nav class="wk-more fu" aria-label="다른 대표 작업">
+        <h2>다른 대표 작업</h2>
+        <div class:list={['wk-more-list', { 'is-1': others.length === 1 }]}>
+          {others.map((o) => (
+            <a class="wk-more-item" href={`/works/${o.slug}/`}>
+              <span class="wk-more-k">{o.kind} · {o.status}</span>
+              <strong set:html={bindPunct(o.title)} />
+              <span class="wk-more-d" set:html={bindPunct(o.cardDesc)} />
+            </a>
+          ))}
+        </div>
+        <p class="back"><a href="/works/">← 만든 것 모두 보기</a></p>
+      </nav>
+    )}
   </div>
 </Site>

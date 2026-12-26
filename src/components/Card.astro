@@ -14,7 +14,7 @@ const out = isOut(card.href);
   <div class="bd">
     <div class="cd-top">
       <p class="k">{card.kind}</p>
-      {card.wip && <span class="cd-wip">만드는 중</span>}
+      {card.badge && <span class="cd-wip">{card.badge}</span>}
     </div>
     <h3 set:html={bindPunct(card.title)} />
     {card.desc && <p class="m" set:html={bindPunct(card.desc)} />}
@@ -23,7 +23,7 @@ const out = isOut(card.href);
       {card.tags.length > 0 && (
         <span class="tags">
           {card.tags.map((t, i) => (
-            <span class:list={['tg', { b: i === 0 && t !== '만드는 중', wip: t === '만드는 중' }]}>{t}</span>
+            <span class:list={['tg', { b: i === 0 }]}>{t}</span>
           ))}
         </span>
       )}

@@ -21,7 +21,7 @@ const kinds = [...new Set(sorted.map((w) => w.data.kind).filter(Boolean))];
     <header class="hd fu">
       <p class="eye">WORKS</p>
       <h1>만든 것</h1>
-      <p class="lead">직접 기획하고 만든 웹사이트, 컬러링북, 도구, 카드뉴스를 모았습니다</p>
+      <p class="lead">공개해 운영·판매 중인 웹사이트, 컬러링북, 도구, AI 카드뉴스를 모았습니다</p>
       {kinds.length > 1 && <Chips kinds={kinds} label="종류로 골라 보기" />}
     </header>
     {sorted.length > 0 ? <div class="cards fu">{sorted.map((w) => <CardView card={workCard(w)} />)}</div> : <p class="empty">아직 올린 것이 없습니다.</p>}

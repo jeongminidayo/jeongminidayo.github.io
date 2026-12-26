@@ -1,7 +1,7 @@
-// 만든 것 안쪽 화면 데이터(산속 해우소, 온라인 설 장터 「복작복작」, 아홀로틀 컬러링북).
-// 세컨브레인 8_아이디어의 정민 말과 실제 화면에서 확인한 사실만 적었다.
-// 정민이 직접 쓰지 않은 제작 이유는 지어내지 않고 placeholder로 비워 둔다.
-import { HAEUSO, GUMROAD } from './home';
+// 대표 작업 안쪽 화면 데이터(산속 해우소, Axolotl’s Workday 컬러링북, 개장 전 숨김 상태의 설 장터).
+// 세컨브레인 기록과 실제 공개 화면에서 확인한 사실만 적는다.
+// 설 장터 노출 여부는 home.ts의 showSeolMarket 스위치 하나로 제어한다.
+import { HAEUSO, GUMROAD, showSeolMarket } from './home';
 
 export type WorkScene = {
   src: string;
@@ -15,7 +15,6 @@ export type WorkDetail = {
   shortTitle: string;
   kind: string;
   status: string;
-  wip?: boolean;
   date: string;
   cardDesc: string;
   cardTags: string[];
@@ -25,15 +24,16 @@ export type WorkDetail = {
     alt: string;
   };
   oneLine: string;
-  why: {
-    paragraphs: string[];
-    placeholder?: string;
-  };
-  howHeading: string;
-  features: {
+  overview: string[];
+  role: {
     title: string;
     text: string;
   }[];
+  built: {
+    title: string;
+    text: string;
+  }[];
+  result: string[];
   sceneLayout: 'portrait' | 'wide' | 'page';
   scenes: WorkScene[];
   cta: {
@@ -49,7 +49,7 @@ export type WorkDetail = {
   };
 };
 
-export const featuredWorks: WorkDetail[] = [
+const allFeaturedWorks: WorkDetail[] = [
   {
     slug: '산속해우소',
     title: '산속 해우소',
@@ -57,38 +57,52 @@ export const featuredWorks: WorkDetail[] = [
     kind: '웹사이트',
     status: '운영 중',
     date: '2026-12-22',
-    cardDesc: '마음에 담아 둔 일을 한지에 적고 촛불에 태워 보내는 웹사이트입니다.',
+    cardDesc: '기획·네이밍과 공개 운영을 맡아, 기록이 남지 않는 웹 서비스(sansokhaeuso.com)를 출시·운영하고 있습니다.',
     cardTags: ['운영 중', '웹사이트'],
     cardVia: '자세히 보기',
     hero: {
       src: '/works/haeuso-hero.jpg',
       alt: '눈 덮인 산길 끝에 불빛이 켜진 산속 해우소 전경',
     },
-    oneLine: '마음에 담아 둔 일을 한지에 적고 촛불에 태워 보내는 웹사이트입니다.',
-    why: {
-      paragraphs: [
-        '온라인 설 장터를 준비하다 먼저 띄운 작은 공간입니다. 「근심을 푸는 곳」이라는 뜻의 해우소(解憂所)로 이름을 짓고, 연말 한정이 아니라 언제든 들어올 수 있게 열어 두었습니다.',
-      ],
-      placeholder: '정민 문장 자리 — 마음을 적고 태워 보내는 공간을 떠올린 개인적인 이유를 직접 채울 자리입니다.',
-    },
-    howHeading: '어떻게 쓰나',
-    features: [
+    oneLine: '마음에 담아 둔 일을 한지에 적고 촛불에 태워 보내는 비저장 웹 서비스입니다.',
+    overview: [
+      '「근심을 푸는 곳」이라는 뜻의 해우소(解憂所)를 이름으로 정하고, 별도 가입이나 로그인 없이 모바일과 컴퓨터 브라우저에서 바로 이용할 수 있게 구성한 웹사이트입니다.',
+      '사용자가 적은 글은 기기나 서버 어디에도 저장되지 않으며, 촛불에 태우는 장면으로 화면에서 완전히 사라집니다.',
+    ],
+    role: [
       {
-        title: '눈 쌓인 산길 걷기',
-        text: '첫 화면에서 위로 밀면 돌계단을 올라 방 안으로 들어갑니다.',
+        title: '콘셉트 기획',
+        text: '화면을 밀어 들어가 한지에 글을 적고 촛불에 태워 끝내는 이용 흐름을 기획하고, 종교적 표현을 배제한 방향을 정했습니다.',
       },
       {
-        title: '한지에 털어놓기',
-        text: '촛불 앞 한지에 마음에 걸린 일을 최대 500자까지 적습니다.',
+        title: '네이밍·시각 방향 선정',
+        text: '「산속 해우소」 이름을 확정하고, 여러 화풍 시안을 비교해 눈 덮인 산길과 한옥 방 안 구성을 최종 선정했습니다.',
       },
       {
-        title: '촛불에 태워 보내기',
-        text: '「촛불에 태우기」를 누르면 적은 종이가 불꽃에 타서 사라집니다.',
+        title: '도메인 등록·공개 운영',
+        text: 'sansokhaeuso.com 도메인을 등록해 공개하고, 연말 한정 안내에서 상시 운영으로 전환해 화면 문구를 정비했습니다.',
+      },
+    ],
+    built: [
+      {
+        title: '눈 쌓인 산길 진입 화면',
+        text: '첫 화면을 위로 밀면 돌계단을 올라 한옥 방 안으로 이어지는 영상 전환을 적용했습니다.',
       },
       {
-        title: '남지 않는 구조',
-        text: '적은 글은 기기나 서버에 저장되지 않고 화면 밖으로 나가지 않습니다.',
+        title: '한지 입력 화면',
+        text: '촛불 앞 한지에 최대 500자까지 적을 수 있게 구성했습니다.',
       },
+      {
+        title: '촛불 소각 연출',
+        text: '「촛불에 태우기」를 누르면 적은 종이가 불꽃에 타서 사라지는 화면으로 마무리됩니다.',
+      },
+      {
+        title: '비저장 구조',
+        text: '입력한 내용은 기기 저장소나 서버에 남지 않고 화면 밖으로 전송되지 않습니다.',
+      },
+    ],
+    result: [
+      '2026년 12월 22일 sansokhaeuso.com으로 공개해 상시 운영 중입니다. 모바일과 컴퓨터 브라우저 모두에서 별도 가입 없이 바로 이용할 수 있습니다.',
     ],
     sceneLayout: 'portrait',
     scenes: [
@@ -125,41 +139,49 @@ export const featuredWorks: WorkDetail[] = [
     title: '온라인 설 장터 「복작복작」',
     shortTitle: '온라인 설 장터',
     kind: '웹사이트',
-    status: '만드는 중',
-    wip: true,
+    status: '개장 준비',
     date: '2026-12-26',
-    cardDesc: '인형을 골라 조선 장터 골목을 걸으며 설 선물 가게를 구경하는 장터입니다.',
-    cardTags: ['설 장터', '웹사이트'],
-    cardVia: '만드는 과정 보기',
+    cardDesc: '조선 장터 골목 콘셉트 기획과 화면 구성을 맡아 제작한 온라인 설 선물 장터입니다.',
+    cardTags: ['개장 준비', '웹사이트'],
+    cardVia: '자세히 보기',
     hero: {
       src: '/works/bokjak-hero.jpg',
       alt: '한복을 입은 인형들이 나무 좌판 사이를 걷는 온라인 설 장터 복작복작 골목',
     },
     oneLine: '인형을 골라 조선 장터 골목을 걸으며 설 선물 가게를 구경하는 온라인 설 장터입니다.',
-    why: {
-      paragraphs: [
-        '설 무렵이면 스레드에 선물 파는 글이 많이 올라옵니다. 각 사장님이 장터 자리를 하나씩 맡아 가게를 열고, 그 가게들을 조선 장터 골목 한곳에 귀엽게 모아 보고 싶었습니다.',
-        '사람들이 얼마나 찾아올지는 아직 모르지만, 직접 걸어 다니며 구경하는 재미가 있는 장터를 만들어 보는 중입니다.',
-      ],
-    },
-    howHeading: '어떻게 쓰나 · 무엇이 들었나',
-    features: [
+    overview: [
+      '명절 선물을 판매하는 소상공인 가게를 조선 장터 골목 한곳에 모으고, 방문자가 직접 걸어 다니며 가게를 둘러볼 수 있게 기획한 웹사이트입니다.',
+    ],
+    role: [
       {
-        title: '인형 골라 걷기',
-        text: '선비·아씨·색동 아이·도령 등 여섯 인형 가운데 하나를 골라 바닥을 누르며 골목을 걷습니다.',
+        title: '콘셉트·동선 기획',
+        text: '인형 선택, 골목 이동, 가게 구경, 주막·윷놀이·새해 운세까지 장터 구성을 기획했습니다.',
       },
       {
-        title: '가게 구경과 엽전 놓기',
-        text: '판대를 눌러 상품을 구경하고, 마음에 드는 가게에 엽전을 놓거나 사장님 판매처로 이동합니다.',
+        title: '운영 정책 설계',
+        text: '가게 등록 자릿값 무료 원칙과 주문·결제·배송의 각 가게 직접 처리 기준을 정했습니다.',
+      },
+    ],
+    built: [
+      {
+        title: '인형 선택·골목 이동',
+        text: '여섯 인형 가운데 하나를 골라 바닥을 누르며 장터 골목을 걷는 화면을 구현했습니다.',
       },
       {
-        title: '사장님 가게 열기',
-        text: '설 선물을 팔거나 나누는 사장님이 빈 자리를 받아 자릿값 없이 가게를 열 수 있게 만들고 있습니다. 주문·결제·배송은 각 가게가 직접 맡습니다.',
+        title: '가게 구경과 외부 판매처 연결',
+        text: '매대를 눌러 상품을 확인하고, 각 가게의 판매처로 이동할 수 있게 연결했습니다.',
+      },
+      {
+        title: '사장님 가게 등록',
+        text: '별도 가입 절차 없이 가게 이름·연락처·상품 정보를 입력해 자리를 열 수 있게 구성했습니다.',
       },
       {
         title: '주막·윷놀이·새해 운세',
-        text: '물건을 사지 않아도 주막에서 국밥·식혜 한 상을 받거나 윷 한 판, 골목 끝 새해 운세 뽑기를 즐길 수 있습니다.',
+        text: '물건을 사지 않아도 주막, 윷 한 판, 새해 운세 뽑기를 이용할 수 있게 넣었습니다.',
       },
+    ],
+    result: [
+      '개장 전 검수 단계이며, 공개 시점에 맞춰 주소를 연결할 예정입니다.',
     ],
     sceneLayout: 'wide',
     scenes: [
@@ -171,12 +193,12 @@ export const featuredWorks: WorkDetail[] = [
       {
         src: '/works/bokjak-03-jumak.jpg',
         alt: '평상에 앉아 국밥과 식혜를 즐기는 장터 주막 화면',
-        caption: '물건을 사지 않아도 주막 평상에 앉아 국밥과 식혜를 받을 수 있습니다.',
+        caption: '주막 평상에 앉아 국밥과 식혜를 받는 화면입니다.',
       },
       {
         src: '/works/bokjak-04-yut.jpg',
         alt: '장터 마당에서 윷을 던지는 윷 한 판 화면',
-        caption: '골목 안쪽 마당에서 윷을 던져 오늘의 운을 봅니다.',
+        caption: '골목 안쪽 마당에서 윷을 던지는 화면입니다.',
       },
       {
         src: '/works/bokjak-05-luck.jpg',
@@ -185,10 +207,10 @@ export const featuredWorks: WorkDetail[] = [
       },
     ],
     cta: {
-      label: '만드는 과정 영상 보기',
+      label: '제작 과정 영상 보기',
       href: 'https://www.instagram.com/reel/DhaIICFuTSj/',
       external: true,
-      note: '현재 만드는 중이며, 화면 속 가게는 시험용 예시 가게입니다.',
+      note: '화면 속 가게는 예시 가게입니다.',
     },
     secondaryCta: {
       label: '입점·협업 문의',
@@ -203,37 +225,52 @@ export const featuredWorks: WorkDetail[] = [
     kind: '컬러링북',
     status: '판매 중',
     date: '2026-12-21',
-    cardDesc: '출근하기 싫은 아홀로틀의 하루 열 장면을 굵은 선으로 담은 컬러링북입니다.',
+    cardDesc: '주제 선정·장면 구성과 출간 등록을 맡아, 미국 아마존 종이책(28쪽)과 검로드 디지털판(PDF·PNG)을 출시했습니다.',
     cardTags: ['판매 중', 'PDF·PNG', '종이책'],
     cardVia: '자세히 보기',
     hero: {
       src: '/attachments/%EB%A7%8C%EB%93%A0%EA%B2%83-%EC%BB%AC%EB%9F%AC%EB%A7%81%EB%B6%81.jpg',
       alt: '분홍 바탕 위에 펼쳐진 아홀로틀 컬러링북 흑백 도안과 채색 예시',
     },
-    oneLine: '아침 7시 알람부터 잠옷 입는 밤까지, 출근하기 싫은 아홀로틀의 하루를 굵은 선으로 담은 어른용 컬러링북입니다.',
-    why: {
-      paragraphs: [
-        'AI 도구로 실제 판매할 수 있는 책을 한 권 끝까지 만들어 보자는 시험에서 시작했습니다. 넥타이를 맨 피곤한 직장인의 하루를 아홀로틀 캐릭터에 얹고, 점심 메뉴 고민이나 컴퓨터 앞 딴짓처럼 공감 가는 장면을 직접 골라 한 권으로 묶었습니다.',
-      ],
-    },
-    howHeading: '무엇이 들었나 · 어떻게 쓰나',
-    features: [
+    oneLine: '아침 7시 알람부터 잠옷 입는 밤까지, 출근하기 싫은 아홀로틀의 하루 열 장면을 굵은 선으로 담은 어른용 컬러링북입니다.',
+    overview: [
+      '직장인의 하루 일과를 아홀로틀 캐릭터에 얹어 굵은 선 도안 10장으로 엮은 어른용 컬러링북입니다.',
+      '미국 아마존 종이책(페이퍼백)과 아이패드·가정용 인쇄 겸용 검로드 디지털판 두 형식으로 출간했습니다.',
+    ],
+    role: [
+      {
+        title: '주제·콘셉트 기획',
+        text: '아홀로틀 주제와 직장인 하루 콘셉트를 확정하고, 7시 알람·점심 메뉴 고민·컴퓨터 딴짓 등 열 장면을 선정했습니다.',
+      },
+      {
+        title: '표지·도안 디렉팅',
+        text: '작가명 Mingindeyo를 정하고, 표지 구도·배경 색감·넥타이 디테일과 속지 캐릭터 통일감을 검수·결정했습니다.',
+      },
+      {
+        title: '출간 등록·유통 설정',
+        text: '미국 아마존 KDP(본인 확인·세금 양식·ISBN·가격 $7.99)와 검로드 디지털판($2.99) 등록·출시를 진행했습니다.',
+      },
+    ],
+    built: [
       {
         title: '직장인 하루 열 장면',
-        text: '7시 알람, 흔들리는 지하철, 커피 출근, 노트북 앞 멍때리기, 점심 고민, 몰래 쇼핑, 비 오는 퇴근길, 장 보기, 혼자 영화, 잠옷까지 10장면이 들어 있습니다.',
+        text: '7시 알람, 흔들리는 지하철, 커피 출근, 노트북 앞 멍때리기, 점심 고민, 몰래 쇼핑, 비 오는 퇴근길, 장 보기, 혼자 영화, 잠옷까지 10장면으로 구성했습니다.',
       },
       {
-        title: '디지털판 구성 (검로드 $2.99)',
-        text: '15쪽 PDF 파일(표지·사용 안내·색 시험 쪽·컬러링 10장·마무리 쪽, US Letter 8.5×11인치)과 300dpi PNG 10장을 함께 내려받습니다.',
+        title: '미국 아마존 종이책 ($7.99)',
+        text: '8.5×11인치 28쪽 페이퍼백으로 제작하고, 뒷면을 비운 단면 인쇄로 마커 번짐을 막았습니다.',
       },
       {
-        title: '아이패드와 인쇄 겸용',
-        text: '굿노트·노타빌리티·프로크리에이트에서 애플펜슬로 칠하거나, 가정용 프린터로 A4·US Letter 용지에 인쇄해 색연필·마커로 칠할 수 있습니다.',
+        title: '검로드 디지털판 ($2.99)',
+        text: '15쪽 PDF(표지·사용 안내·색 견본 쪽·도안 10장·마무리 쪽, US Letter 8.5×11인치)와 300dpi PNG 10장을 함께 제공합니다.',
       },
       {
-        title: '미국 아마존 종이책판 ($7.99)',
-        text: '미국 아마존에서 28쪽 페이퍼백(뒷면이 비어 있어 마커가 배어 나오지 않는 단면 인쇄)으로도 출간했습니다.',
+        title: '아이패드·인쇄 겸용',
+        text: '굿노트·노타빌리티·프로크리에이트에서 채색하거나 가정용 프린터로 A4·US Letter 용지에 출력해 사용할 수 있습니다.',
       },
+    ],
+    result: [
+      '2026년 12월 작가명 Mingindeyo로 검로드 디지털판($2.99)과 미국 아마존 종이책($7.99)을 정식 출간해 판매 중입니다.',
     ],
     sceneLayout: 'page',
     scenes: [
@@ -277,5 +314,8 @@ export const featuredWorks: WorkDetail[] = [
   },
 ];
 
+export const featuredWorks: WorkDetail[] = allFeaturedWorks.filter(
+  (w) => showSeolMarket || w.slug !== '설장터-복작복작',
+);
 export const featuredBySlug = new Map(featuredWorks.map((w) => [w.slug, w]));
 export const isFeaturedSlug = (slug: string) => featuredBySlug.has(slug);
